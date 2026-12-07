@@ -74,7 +74,7 @@ th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln);vertical
 .note{font-size:13px;color:var(--mu);margin:0}
 @media(max-width:820px){body{height:auto;overflow:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto auto;grid-template-areas:"top" "view" "tl" "side"}aside{border-left:0;border-top:1px solid var(--ln);overflow:visible}.views{margin-left:0}.tabs{position:static}}
 </style></head><body>
-<header><h1>Glasannexet <span>· Exxet ljusshow</span></h1><div class="shows" role="group" aria-label="Show"><button data-show="shm">SHM · MSG 2011<span class="del" data-del="shm" title="Ta bort showen">×</span></button><button data-show="techno2">Techno · ny<span class="del" data-del="techno2" title="Ta bort showen">×</span></button><span id="egna" style="display:contents"></span><button id="nyshow" type="button" title="Välj en låt: den analyseras (tempo, takt, delar) och en ny ljusshow byggs i samma rigg">+ Ny show från låt</button><input id="nyfil" type="file" accept="audio/*" hidden aria-label="Välj låt till ny show"><button id="aterstall" type="button" hidden title="Ta tillbaka shower du har tagit bort">Ta tillbaka borttagna</button></div><div class="shows" role="group" aria-label="Kubtyp"><button data-kub="kub" title="Färdiga LED-kuber (budgivningen)">LED-kub</button><button data-kub="trad" title="Kubram med LED-neon längs kanterna och en neonbokstav inuti">Trådkub</button><button data-kub="akryl" title="Egenbyggd opal akrylkub med LED-slinga och 8×8-pixelpanel">Akrylkub</button></div><span id="st">Startar…</span>
+<header><h1>Glasannexet <span>· Exxet ljusshow</span></h1><div class="shows" role="group" aria-label="Show"><button data-show="shm">SHM · MSG 2011<span class="del" data-del="shm" title="Ta bort showen">×</span></button><button data-show="techno2">Techno · ny<span class="del" data-del="techno2" title="Ta bort showen">×</span></button><button data-show="carlsberg">Carlsberg<span class="del" data-del="carlsberg" title="Ta bort showen">×</span></button><span id="egna" style="display:contents"></span><button id="nyshow" type="button" title="Välj en låt: den analyseras (tempo, takt, delar) och en ny ljusshow byggs i samma rigg">+ Ny show från låt</button><input id="nyfil" type="file" accept="audio/*" hidden aria-label="Välj låt till ny show"><button id="aterstall" type="button" hidden title="Ta tillbaka shower du har tagit bort">Ta tillbaka borttagna</button></div><div class="shows" role="group" aria-label="Kubtyp"><button data-kub="kub" title="Färdiga LED-kuber (budgivningen)">LED-kub</button><button data-kub="trad" title="Kubram med LED-neon längs kanterna och en neonbokstav inuti">Trådkub</button><button data-kub="akryl" title="Egenbyggd opal akrylkub med LED-slinga och 8×8-pixelpanel">Akrylkub</button></div><span id="st">Startar…</span>
 <div class="views"><button data-view="publik" class="on">Längst bak</button><button data-view="scen">Från scenen</button><button data-view="ovan">Ovanifrån</button><button data-view="fri">Fri vy</button></div></header>
 <div id="view"><div id="msg">Laddar 3D-rummet…</div><button id="xr" hidden>Öppna i VR</button></div>
 <div id="tlw"><div class="bar">
@@ -110,7 +110,7 @@ bar:{n:'LED-bar (golv)',a:60,c:'#ff3b30',hang:0,ch:12},
 strobe:{n:'Strobe',a:100,c:'#ffffff',hang:1,ch:4},
 laser:{n:'Laser',a:40,c:'#2bff6a',hang:1,ch:10},
 truss:{n:'Truss',a:0,c:'#8a8a96',hang:1,ch:0}};
-const EFF={none:'Ingen',ord:'EXXET-bokstäver blinkar',kick:'Kick (slår på takten)',kickm:'Kick, mjuk (andas på takten)',kickp:'Kick + bas-pluck (raka slangar)',klapp:'Klapp (slag 2 och 4)',vag:'Våg scen → bak',alt:'Växla zoner',gnist:'Gnistregn',puls:'Puls',strobe:'Strobe',chase:'Jaga (chase)',svep:'Svep',fan:'Solfjäder',regn:'Regnbåge',musik:'Följ musiken (låtens delar)'};
+const EFF={none:'Ingen',ord:'EXXET-bokstäver blinkar',logo:'Carlsberg-logga på kuberna',kick:'Kick (slår på takten)',kickm:'Kick, mjuk (andas på takten)',kickp:'Kick + bas-pluck (raka slangar)',klapp:'Klapp (slag 2 och 4)',vag:'Våg scen → bak',alt:'Växla zoner',gnist:'Gnistregn',puls:'Puls',strobe:'Strobe',chase:'Jaga (chase)',svep:'Svep',fan:'Solfjäder',regn:'Regnbåge',musik:'Följ musiken (låtens delar)'};
 const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ0123456789';
 const PATS={tube:['Fast','Jaga längs slangen','Gnistor','Andas (puls)','Regnbåge'],cube:['Fast','Flytande (video)','Ränder','Eld','Regnbåge']};
 const tubeM=f=>f.form===2?f.sag:f.form===1?f.len*2.5:f.len*1.15;const chOf=f=>f.type==='tube'?Math.ceil(tubeM(f)*4)*3:TY[f.type].ch;
@@ -118,11 +118,11 @@ const SPD=[[.25,'¼'],[.5,'½'],[1,'1×'],[2,'2×'],[4,'4×']];
 const SW=['#ffffff','#ffd9a8','#ff3b30','#ff8a00','#ffe600','#2bff6a','#00e5ff','#3a7bff','#7a3bff','#ff4fa0'];
 const LS='exxet-glasannexet-v1';
 /* every tab is its own show: own rig copy, song, cues, saved in its own document */
-const SHOWS={shm:{doc:'shows/glasannexet',ls:LS,rv:11},techno2:{doc:'shows/glasannexet-techno2',ls:LS+'-techno2',rv:3}};
+const SHOWS={shm:{doc:'shows/glasannexet',ls:LS,rv:11},techno2:{doc:'shows/glasannexet-techno2',ls:LS+'-techno2',rv:3},carlsberg:{doc:'shows/glasannexet-carlsberg',ls:LS+'-carlsberg',rv:1}};
 let EGNA=[];try{EGNA=JSON.parse(localStorage.getItem('exxet-egna')||'[]').filter(e=>e&&/^u[a-z0-9]{4,14}$/.test(e.k)).slice(0,40)}catch(e){EGNA=[]}
 function regEgna(){for(const k of Object.keys(SHOWS))if(SHOWS[k].egen&&!EGNA.some(e=>e.k===k))delete SHOWS[k];for(const e of EGNA)SHOWS[e.k]={doc:'shows/glasannexet-'+e.k,ls:LS+'-'+e.k,rv:1,egen:true,namn:e.n,fil:e.f}}
 regEgna();
-let DOLDA=[];try{DOLDA=JSON.parse(localStorage.getItem('exxet-dolda')||'[]').filter(k=>k==='shm'||k==='techno2')}catch(e){DOLDA=[]}
+let DOLDA=[];try{DOLDA=JSON.parse(localStorage.getItem('exxet-dolda')||'[]').filter(k=>k==='shm'||k==='techno2'||k==='carlsberg')}catch(e){DOLDA=[]}
 let SHOW='shm';try{const k=localStorage.getItem('exxet-vald-show');if(SHOWS[k])SHOW=k}catch(e){}
 if(DOLDA.includes(SHOW)){const v=Object.keys(SHOWS).find(k=>!DOLDA.includes(k));if(v)SHOW=v}
 let KUBSTIL='kub';try{const k=localStorage.getItem('exxet-kubstil');if(k==='trad'||k==='akryl')KUBSTIL=k}catch(e){}
@@ -152,7 +152,12 @@ function clean(o){
   for(const k of Object.keys(s)){if(!ids.has(k))continue;const v=s[k]||{};states[k]={pan:num(v.pan,0,-360,360),tilt:num(v.tilt,0,-180,180),color:hex(v.color,'#ffffff'),int:num(v.int,0,0,1),angle:num(v.angle,20,.5,120),pat:Math.round(num(v.pat,0,0,4))}}
   return{id:String(c.id||'').replace(/[^\w-]/g,'').slice(0,24)||uid(),t:num(c.t,0,0,1800),name:String(c.name||'Cue').slice(0,60),fade:num(c.fade,2,0,60),eff:effC(e),eff2:effC(c.eff2),states}}).sort((a,b)=>a.t-b.t);
  return b}
-function demo(){return SHOWS[SHOW]&&SHOWS[SHOW].egen?demoEgen():SHOW==='techno2'?demoTechno2():demoShm()}
+function demo(){return SHOWS[SHOW]&&SHOWS[SHOW].egen?demoEgen():SHOW==='techno2'?demoTechno2():SHOW==='carlsberg'?demoCarlsberg():demoShm()}
+/* Carlsberg: samma SHM-intro, men i hälften av EXXET-ögonblicken visar kuberna Carlsbergs logga (vit på grönt) */
+function demoCarlsberg(){const s=demoShm(),LG=new Set(['Andhämtning · bara EXXET','Basen ur · EXXET','Isvit dubbelvåg + EXXET','Basen ur · svart andetag','Isblå jakt + EXXET','Breakdown · bara EXXET','Blå andning','Isvitt stiger','Uttoning · EXXET']);
+ for(const c of s.cues){if(!LG.has(c.name))continue;for(const e of[c.eff,c.eff2])if(e&&e.type==='ord')e.type='logo';
+  if(!(c.eff&&c.eff.type==='logo')&&!(c.eff2&&c.eff2.type==='logo'))c.eff2={type:'logo',target:'cube',speed:1};c.name=c.name.replace('bara EXXET','Carlsberg').replace('EXXET','Carlsberg')}
+ return s}
 function demoEgen(){const s=demoShm();s.cues=[];s.song=SHOWS[SHOW].fil||'';s.bpm=128;s.beat0=0;s.dur=240;
  s.cues.push({id:uid(),t:0,name:'Mörker',fade:0,eff:{type:'none',target:'alla',speed:1},eff2:{type:'none',target:'alla',speed:1},states:{}});return s}
 function demoShm(){
@@ -713,7 +718,7 @@ const beamMat=()=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color()
 /* LED tubes and LED cubes: emissive, pixel patterns in shaders, glow comes from the bloom pass */
 const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}';
 const KV='varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-const KU='uniform vec3 c;uniform float k;uniform float tm;uniform float ph;uniform float pat;uniform sampler2D at;uniform float li;uniform float lf;varying vec2 vUv;varying vec3 vN;';
+const KU='uniform vec3 c;uniform float k;uniform float tm;uniform float ph;uniform float pat;uniform sampler2D at;uniform float li;uniform float lf;uniform sampler2D lg;uniform float lgf;varying vec2 vUv;varying vec3 vN;';
 const TF=KU+NOISE+'void main(){float u=vUv.x,a=1.;vec3 col=c;'
  +'if(pat<.5)a=1.;else if(pat<1.5)a=.08+pow(fract(u*1.5-tm*.6+ph),5.)*1.2;else if(pat<2.5)a=h(vec2(floor(u*60.),floor(tm*14.+ph*9.)))>.8?1.:.05;'
  +'else if(pat<3.5)a=.15+.85*(.5+.5*sin(tm*3.14+ph*6.28));else col=hsv(fract(u*.8+tm*.15+ph));'
@@ -727,6 +732,7 @@ const CF=KU+NOISE+'void main(){vec2 p=vUv;float fo=dot(vN,vec3(1.3,2.1,3.7));flo
  +'else col=hsv(fract(p.x*.5+p.y*.3+tm*.12+fo*.1));'
  +'vec3 o=vec3(.015)+col*k*a*.9;'
  +'if(lf>.01&&li>-.5){float m=texture2D(at,vec2((li+.08+p.x*.84)/'+LET.length+'.,.08+p.y*.84)).r;o=mix(o*(1.-.92*lf),mix(c,vec3(1.),.55),m*lf);}'
+ +'if(lgf>.01){float m=texture2D(lg,p).r;float sh=smoothstep(.12,0.,abs(p.x+p.y*.35-fract(tm*.22+fo*.07)*1.9+.3));vec3 bg=vec3(0.,.42,.2)*(.75+.25*sh);o=mix(o,mix(bg,vec3(1.,1.,.96)*(1.+.3*sh),m),lgf);}'
  +'gl_FragColor=vec4(min(o,vec3(1.)),1.);}';
 /* Kubtyper att jämföra: trådkub = ram av LED-neon + en neonbokstav inuti; akrylkub = opal akryl, LED-slinga i rader, bokstäver på en 8×8-pixelpanel */
 const LETUV='vec2((li+.08+q.x*.84)/'+LET.length+'.,.08+q.y*.84)';
@@ -736,13 +742,17 @@ const AF=KU+NOISE+'void main(){vec2 p=vUv;float fo=dot(vN,vec3(1.3,2.1,3.7));flo
  +'if(pat<.5)a=1.;else if(pat<1.5)a=.3+.7*(.5+.5*sin(p.y*6.+tm*2.+fo));else if(pat<2.5)a=step(.5,fract(p.y*4.-tm*1.5+fo*.3));'
  +'else if(pat<3.5){float f=n2(vec2(p.x*4.,p.y*3.-tm*2.)+fo)*(1.2-p.y);a=smoothstep(.2,.8,f);col=mix(vec3(1.,.15,0.),vec3(1.,.8,.2),f);}else col=hsv(fract(p.y*.4+tm*.12+fo*.1));'
  +'vec3 o=vec3(.03,.03,.034)+col*k*a*strip*soft*.85+vec3(.05)*smoothstep(.025,0.,e);'
+ +'if(lgf>.01){float m=texture2D(lg,p).r;float sh=smoothstep(.12,0.,abs(p.x+p.y*.35-fract(tm*.22+fo*.07)*1.9+.3));vec3 bg=vec3(0.,.42,.2)*(.75+.25*sh);o=mix(o,mix(bg,vec3(1.,1.,.96)*(1.+.3*sh),m),lgf);}'
  +'if(lf>.01&&li>-.5){vec2 q=(floor(p*8.)+.5)/8.;float m=step(.35,texture2D(at,'+LETUV+').r)*smoothstep(.5,.25,length(fract(p*8.)-.5));o=mix(o*(1.-.85*lf),mix(c,vec3(1.),.35)*.5,m*lf);}'
  +'gl_FragColor=vec4(min(o,vec3(1.)),1.);}';
 M.proxy=new THREE.MeshBasicMaterial({visible:false});M.cable=new THREE.LineBasicMaterial({color:'#5a5a62'});
 const ATLAS=(()=>{const n=LET.length,c=document.createElement('canvas');c.width=n*96;c.height=96;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
  x.fillStyle='#fff';x.font='900 84px "Arial Black","Inter Tight",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<n;i++)x.fillText(LET[i],i*96+48,52);
  const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t})();
-const kindMat=fr=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color()},k:{value:0},tm:{value:0},ph:{value:0},pat:{value:0},at:{value:ATLAS},li:{value:-1},lf:{value:0}},vertexShader:KV,fragmentShader:fr});
+const LOGO=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,512,512);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
+ fetch('tex/carlsberg-logo.svg').then(r=>r.ok?r.text():null).then(s=>{if(!s)return;s=s.replace(/#00321e/gi,'#ffffff').replace(/width="[^"]*" height="[^"]*" viewBox="[^"]*"/,'width="1220" height="376" viewBox="0 0 30.527 9.4"');
+  const im=new Image();im.onload=()=>{const w=480,hh=w*376/1220;x.drawImage(im,(512-w)/2,(512-hh)/2,w,hh);t.needsUpdate=true};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}).catch(()=>{});return t})();
+const kindMat=fr=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color()},k:{value:0},tm:{value:0},ph:{value:0},pat:{value:0},at:{value:ATLAS},li:{value:-1},lf:{value:0},lg:{value:LOGO},lgf:{value:0}},vertexShader:KV,fragmentShader:fr});
 function hs(str){let h=7;for(const ch of String(str))h=(h*31+ch.charCodeAt(0))%2147483647;return h||1}
 function tubePts(f){const pts=[];let sd=hs(f.id);const r=()=>(sd=sd*16807%2147483647)/2147483647;
  if(f.form===1){/* loose loops like neon thrown over a line: loops shrink toward the ends where it is hung */
@@ -804,7 +814,7 @@ function hit(o,d){const{L,W,H,stageD,stageH,stageW,walls,ceil}=show.room;let bes
 function updateFix(o,v){const f=o.f;o.g.position.set(f.x,f.y,f.z);
  if(f.type==='truss'){o.body.scale.z=f.len;o.g.rotation.y=f.pan*Math.PI/180;return}
  if(o.kind){o.g.rotation.y=f.pan*Math.PI/180;if(o.kind==='cube')o.mesh.rotation.x=o.body.rotation.x=f.tilt*Math.PI/180;
-  const u=o.mat.uniforms;u.c.value.set(v.color);u.k.value=v.int;u.pat.value=v.pat||0;u.tm.value=TM;u.li.value=f.bokst?LET.indexOf(f.bokst):-1;u.lf.value+=((v.lt||0)-u.lf.value)*.5;return}
+  const u=o.mat.uniforms;u.c.value.set(v.color);u.k.value=v.int;u.pat.value=v.pat||0;u.tm.value=TM;u.li.value=f.bokst?LET.indexOf(f.bokst):-1;u.lf.value+=((v.lt||0)-u.lf.value)*.5;u.lgf.value+=((v.lg||0)-u.lgf.value)*.12;return}
  const p=v.pan*Math.PI/180,t=v.tilt*Math.PI/180;_d.set(Math.sin(t)*Math.cos(p),-Math.cos(t),Math.sin(t)*Math.sin(p));
  o.aim.quaternion.setFromUnitVectors(DOWN,_d);_c.set(v.color);const I=v.int,n=o.beams.length,las=f.type==='laser';
  o.lens.material.color.copy(_c).multiplyScalar(.06+I*1.3);
@@ -847,6 +857,7 @@ function applyEff(vals,e,time){if(!e||e.type==='none')return vals;
  const fq=show.bpm/60*e.speed;
  list.forEach((f,i)=>{const v=vals[f.id];if(!v)return;const ph=i/n;if(TY[f.type].kind&&(e.type==='svep'||e.type==='fan'))return;
   const u=(f.x+show.room.L/2)/show.room.L;
+  if(e.type==='logo'){if(f.type==='cube')v.lg=1;return}
   if(e.type==='ord'){if(f.type!=='cube'||!f.bokst)return;const b=Math.floor(time*fq),cyc=b%16,k=(f.wi|0);
    /* 16-beat cycle: spell it one letter per beat, flash the whole word, then rest */
    const on=cyc<5?(cyc>=k?1:0):cyc<8?((time*fq*2)%1<.55?1:0):0;v.lt=Math.max(v.lt||0,on);return}
@@ -1169,7 +1180,7 @@ $('#nyfil').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 function egnaSync(){if(!DB)return;try{egnaRef=DB.doc('shows/egna');egnaRef.onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;
  if(!s.exists){if(!s.metadata.fromCache&&EGNA.length)sparaEgna();return}
  const l=s.data()&&s.data().list;if(!Array.isArray(l))return;EGNA=l.filter(e=>e&&/^u[a-z0-9]{4,14}$/.test(e.k)).slice(0,40).map(e=>({k:e.k,n:String(e.n||'Egen låt').slice(0,28),f:String(e.f||'').slice(0,120)}));
- const dl=s.data().dolda;if(Array.isArray(dl))DOLDA=dl.filter(k=>k==='shm'||k==='techno2');
+ const dl=s.data().dolda;if(Array.isArray(dl))DOLDA=dl.filter(k=>k==='shm'||k==='techno2'||k==='carlsberg');
  try{localStorage.setItem('exxet-egna',JSON.stringify(EGNA));localStorage.setItem('exxet-dolda',JSON.stringify(DOLDA))}catch(e){}
  if(SHOWS[SHOW]&&SHOWS[SHOW].egen&&!EGNA.some(e=>e.k===SHOW)){switchShow('shm').then(()=>{regEgna();renderEgna()});return}regEgna();renderEgna()},()=>{})}catch(e){}}
 renderEgna();
