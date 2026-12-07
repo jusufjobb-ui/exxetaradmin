@@ -125,6 +125,8 @@ regEgna();
 let DOLDA=[];try{DOLDA=JSON.parse(localStorage.getItem('exxet-dolda')||'[]').filter(k=>k==='shm'||k==='techno2'||k==='carlsberg')}catch(e){DOLDA=[]}
 let SHOW='shm';try{const k=localStorage.getItem('exxet-vald-show');if(SHOWS[k])SHOW=k}catch(e){}
 if(DOLDA.includes(SHOW)){const v=Object.keys(SHOWS).find(k=>!DOLDA.includes(k));if(v)SHOW=v}
+/* kundsidan: Carlsberg är förvald, SHM visas inte */
+if(document.body.classList.contains('kund')){DOLDA=DOLDA.filter(k=>k!=='carlsberg');if(!DOLDA.includes('shm'))DOLDA.push('shm');SHOW='carlsberg'}
 let KUBSTIL='kub';try{const k=localStorage.getItem('exxet-kubstil');if(k==='trad'||k==='akryl')KUBSTIL=k}catch(e){}
 const LSK=()=>SHOWS[SHOW].ls;
 const uid=()=>Math.random().toString(36).slice(2,10);
