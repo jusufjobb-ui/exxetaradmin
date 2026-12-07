@@ -147,6 +147,7 @@ function clean(o){
  const ids=new Set();
  b.fixtures=(Array.isArray(o.fixtures)?o.fixtures:[]).slice(0,300).filter(f=>f&&TY[f.type]).map(f=>{let id=String(f.id||'').replace(/[^\w-]/g,'').slice(0,24)||uid();if(ids.has(id))id=uid();ids.add(id);const t=TY[f.type];
   return{id,type:f.type,name:String(f.name||t.n).slice(0,60),x:num(f.x,0,-100,100),y:num(f.y,3,0,30),z:num(f.z,0,-100,100),pan:num(f.pan,0,-360,360),tilt:num(f.tilt,0,-180,180),color:hex(f.color,t.c),int:num(f.int,1,0,1),angle:num(f.angle,t.a||1,.5,120),len:num(f.len,8,.2,40),sag:num(f.sag,.8,0,4),pat:Math.round(num(f.pat,0,0,4)),form:Math.round(num(f.form,0,0,2)),bokst:f.bokst&&LET.includes(String(f.bokst).toUpperCase().slice(0,1))?String(f.bokst).toUpperCase().slice(0,1):''}});
+ if(!o.bk1){const cs=b.fixtures.filter(f=>f.type==='cube').sort((p,q)=>p.x-q.x);cs.slice(cs.length-cs.length%5).forEach(f=>{if(!f.bokst)f.bokst='X'})}b.bk1=1;
  b.cues=(Array.isArray(o.cues)?o.cues:[]).slice(0,500).filter(c=>c&&typeof c==='object').map(c=>{const e=c.eff||{},states={},s=c.states&&typeof c.states==='object'?c.states:{};
   for(const k of Object.keys(s)){if(!ids.has(k))continue;const v=s[k]||{};states[k]={pan:num(v.pan,0,-360,360),tilt:num(v.tilt,0,-180,180),color:hex(v.color,'#ffffff'),int:num(v.int,0,0,1),angle:num(v.angle,20,.5,120),pat:Math.round(num(v.pat,0,0,4))}}
   return{id:String(c.id||'').replace(/[^\w-]/g,'').slice(0,24)||uid(),t:num(c.t,0,0,1800),name:String(c.name||'Cue').slice(0,60),fade:num(c.fade,2,0,60),eff:effC(e),eff2:effC(c.eff2),states}}).sort((a,b)=>a.t-b.t);
@@ -174,7 +175,7 @@ function demoShm(){
  const cubes=[];for(let tries=0;cubes.length<11&&tries<4000;tries++){const x=fx0+.5+rnd()*(fx1-fx0-1),z=rnd()*(W-4)-(W-4)/2;
   if(cubes.some(c=>Math.hypot(c[0]-x,c[1]-z)<3.2)||pend.some(p=>Math.hypot(p[0]-x,p[1]-z)<.9))continue;cubes.push([x,z])}
  for(const[x,z]of cubes)add('cube',r1(x),r1(H-1.45-rnd()*.75),r1(z),{len:r1(.55+rnd()*.3),pan:Math.round(rnd()*90),tilt:Math.round(rnd()*16-8)});
- {const cs=s.fixtures.filter(f=>f.type==='cube').sort((a,b)=>a.x-b.x);for(let g=0;g+5<=cs.length;g+=5)cs.slice(g,g+5).sort((a,b)=>b.z-a.z).forEach((f,i)=>f.bokst='EXXET'[i])}
+ {const cs=s.fixtures.filter(f=>f.type==='cube').sort((a,b)=>a.x-b.x);for(let g=0;g+5<=cs.length;g+=5)cs.slice(g,g+5).sort((a,b)=>b.z-a.z).forEach((f,i)=>f.bokst='EXXET'[i]);cs.slice(cs.length-cs.length%5).forEach(f=>f.bokst='X')}
  /* order stage -> back so a chase runs through the room as a wave; number names in that order */
  s.fixtures.sort((a,b)=>a.type<b.type?1:a.type>b.type?-1:a.x-b.x);const nn={};for(const f of s.fixtures){const b=f.type==='cube'?'LED-kub':f.name;nn[b]=(nn[b]||0)+1;f.name=b+' '+nn[b]}
  const snap=fn=>{const o={};for(const f of s.fixtures){if(f.type==='truss')continue;const v={pan:f.pan,tilt:f.tilt,color:f.color,int:0,angle:f.angle,pat:f.pat};fn(f,v);o[f.id]=v}return o};
@@ -571,6 +572,8 @@ view.prepend(R3.domElement);
 const scene=new THREE.Scene(),BG=new THREE.Color('#04050a'),FOG=new THREE.Fog('#04050a',45,170);scene.background=BG;scene.fog=FOG;
 const cam=new THREE.PerspectiveCamera(55,1,.05,500);cam.position.set(9,5,5);
 const orbit=new THREE.OrbitControls(cam,R3.domElement);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.maxPolarAngle=Math.PI*.5;orbit.target.set(-3,1.4,0);
+if(document.body.classList.contains('kund')){orbit.maxDistance=1.05;orbit.addEventListener('change',()=>{const R=show.room,p=cam.position,m=.25;
+ p.x=Math.min(R.L/2-m,Math.max(-R.L/2+m,p.x));p.z=Math.min(R.W/2-m,Math.max(-R.W/2+m,p.z));p.y=Math.min(R.H-.2,Math.max(.4,p.y))})}
 const tc=new THREE.TransformControls(cam,R3.domElement);tc.setSize(.8);scene.add(tc);
 const hemi=new THREE.HemisphereLight('#fff1dc','#2a1c12',.25);scene.add(hemi);
 const fill=new THREE.AmbientLight('#ffffff',0);scene.add(fill);
@@ -1040,7 +1043,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(e.key==='Escape'&&selId)select(null);else if(e.key==='Delete'&&sel())delFix(sel())});
 let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setView(v){const R=show.room,{L,W,H}=R;let p,t;
- if(v==='publik'){p=[L/2-.9,1.7,0];t=[L/2-1.9,1.73,0]}
+ if(v==='publik'){p=[L/2-.25,1.7,0];t=[L/2-1.25,1.73,0]}
  else if(v==='scen'){p=[-L/2+Math.max(.6,R.stageD-.8),R.stageH+1.7,0];t=[L/2,1.6,0]}
  else if(v==='ovan'){p=[0,Math.max(L,W)*1.15,.01];t=[0,0,0]}
  else{p=[L*.4,H*.9,W*.4];t=[-L*.22,1.2,0]}
@@ -1157,7 +1160,7 @@ function egnaSync(){if(!DB)return;try{egnaRef=DB.doc('shows/egna');egnaRef.onSna
  try{localStorage.setItem('exxet-egna',JSON.stringify(EGNA));localStorage.setItem('exxet-dolda',JSON.stringify(DOLDA))}catch(e){}
  if(SHOWS[SHOW]&&SHOWS[SHOW].egen&&!EGNA.some(e=>e.k===SHOW)){switchShow('shm').then(()=>{regEgna();renderEgna()});return}regEgna();renderEgna()},()=>{})}catch(e){}}
 renderEgna();
-window.IDB=IDB;
+window.IDB=IDB;window.EXXET3={get show(){return show},cam,orbit,get SHOW(){return SHOW},seek:t=>seek(t),get TYPES(){return typeof TYPES!=='undefined'?TYPES:null}};
 buildRoom();buildFixtures();loadAt(0);renderPanel();drawTL();songLabel();setView('publik');showTabs();builtinSong();
 $('#msg').textContent='';st('Sparas i den här webbläsaren');
 }
