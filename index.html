@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glasannexet ljusrum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lighting desk at night – exact, quiet; the light is the show
+   IDEA: a previz room – the venue in 3D, a console beside it, a cue timeline under it
+   PICTURE: Glasannexet itself, glass and steel at night, beams in haze, filling the screen
+   COLOUR and TYPE: near-black stage ground in both themes, white ink, one rose accent; Inter Tight
+   LAYOUT: room large on the left, console on the right, timeline under the room; stacks on phones */
+:root{color-scheme:dark;--bg:#07070b;--pn:#111118;--pn2:#1a1a24;--ln:#272734;--ink:#ecebf3;--mu:#9a97ab;--ac:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Inter Tight",system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "view side" "tl side";height:100dvh;overflow:hidden}
+header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--ln)}
+h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em;white-space:nowrap}
+h1 span{color:var(--mu);font-weight:400}
+#st{font-size:13px;color:var(--mu)}
+.views{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.shows{display:flex;gap:4px;flex-wrap:wrap}.shows .del{margin-left:7px;opacity:.6;padding:0 3px;border-radius:4px}.shows .del:hover{opacity:1;background:rgba(255,60,80,.35)}.shows .del:hover{opacity:1}#nyshow{border-style:dashed}#nyshow:disabled{opacity:.5}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--pn2);border:1px solid var(--ln);border-radius:8px;padding:0 12px;min-height:38px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#3d3d50}
+button.on{background:var(--ac);border-color:var(--ac);color:#16080e}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+#view{grid-area:view;position:relative;background:#000;touch-action:none;overflow:hidden}
+#view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;left:14px;bottom:12px;font-size:13px;color:#fff;background:rgba(10,10,16,.7);padding:6px 10px;border-radius:8px;pointer-events:none;transition:opacity .3s}
+#msg:empty{opacity:0}
+#xr{position:absolute;right:12px;top:12px}
+aside{grid-area:side;background:var(--pn);border-left:1px solid var(--ln);overflow-y:auto}
+.tabs{display:flex;position:sticky;top:0;background:var(--pn);border-bottom:1px solid var(--ln);z-index:2}
+.tabs button{flex:1;border:0;border-radius:0;background:none;min-height:46px;color:var(--mu);border-bottom:2px solid transparent;padding:0 6px}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ac);background:none}
+#pn{padding:14px 16px 28px;display:grid;gap:12px}
+h3{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--mu)}
+label{display:grid;gap:4px;font-size:13px;color:var(--mu)}
+label>span{display:flex;justify-content:space-between}
+label output{color:var(--ink);font-variant-numeric:tabular-nums}
+input[type=number],input[type=text],select,textarea{background:var(--bg);border:1px solid var(--ln);border-radius:8px;min-height:42px;padding:6px 10px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--ac);min-height:28px;margin:0}
+input[type=color]{width:52px;height:40px;border:1px solid var(--ln);border-radius:8px;background:none;padding:2px}
+label.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+label.chk input{width:20px;height:20px;accent-color:var(--ac)}
+.g2,.g3{display:grid;gap:8px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.adds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.adds button{white-space:normal;line-height:1.2;padding:6px 10px;text-align:left}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;min-height:42px;overflow:hidden}
+.list button.on{border-color:var(--ac);background:var(--pn2);color:var(--ink)}
+.list small,.mu{color:var(--mu);font-size:13px;margin-left:auto;white-space:nowrap}
+i.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.sw{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw button{width:30px;min-height:30px;height:30px;padding:0;border-radius:50%}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.danger{color:#ff9a9a}
+#tlw{grid-area:tl;border-top:1px solid var(--ln);background:var(--pn)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px}
+#time{font-variant-numeric:tabular-nums;font-size:20px;font-weight:500;min-width:84px}
+#songn{font-size:13px;color:var(--mu);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#tl{overflow-x:auto;overflow-y:hidden;height:96px;position:relative;border-top:1px solid var(--ln)}
+#tli{position:relative;height:100%}
+#tlc{position:absolute;left:0;top:0;height:100%}
+.cue{position:absolute;top:24px;bottom:6px;border-left:2px solid var(--ac);padding:6px 6px 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,rgba(255,92,138,.2),transparent 85%);cursor:grab;touch-action:none;user-select:none}
+.cue.on{background:linear-gradient(90deg,rgba(255,92,138,.48),transparent 90%);color:#fff}
+.cue .fd{position:absolute;left:0;top:0;height:3px;background:var(--ac)}
+#ph{position:absolute;top:0;bottom:0;left:0;width:2px;background:#fff;pointer-events:none;box-shadow:0 0 8px #fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--ln);vertical-align:top}th{color:var(--mu);font-weight:500}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mu);margin:0}
+@media(max-width:820px){body{height:auto;overflow:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto auto;grid-template-areas:"top" "view" "tl" "side"}aside{border-left:0;border-top:1px solid var(--ln);overflow:visible}.views{margin-left:0}.tabs{position:static}}
+</style></head><body>
+<header><h1>Glasannexet <span>· Exxet ljusshow</span></h1><div class="shows" role="group" aria-label="Show"><button data-show="shm">SHM · MSG 2011<span class="del" data-del="shm" title="Ta bort showen">×</span></button><button data-show="techno2">Techno · ny<span class="del" data-del="techno2" title="Ta bort showen">×</span></button><span id="egna" style="display:contents"></span><button id="nyshow" type="button" title="Välj en låt: den analyseras (tempo, takt, delar) och en ny ljusshow byggs i samma rigg">+ Ny show från låt</button><input id="nyfil" type="file" accept="audio/*" hidden aria-label="Välj låt till ny show"><button id="aterstall" type="button" hidden title="Ta tillbaka shower du har tagit bort">Ta tillbaka borttagna</button></div><div class="shows" role="group" aria-label="Kubtyp"><button data-kub="kub" title="Färdiga LED-kuber (budgivningen)">LED-kub</button><button data-kub="trad" title="Kubram med LED-neon längs kanterna och en neonbokstav inuti">Trådkub</button><button data-kub="akryl" title="Egenbyggd opal akrylkub med LED-slinga och 8×8-pixelpanel">Akrylkub</button></div><span id="st">Startar…</span>
+<div class="views"><button data-view="publik" class="on">Längst bak</button><button data-view="scen">Från scenen</button><button data-view="ovan">Ovanifrån</button><button data-view="fri">Fri vy</button></div></header>
+<div id="view"><div id="msg">Laddar 3D-rummet…</div><button id="xr" hidden>Öppna i VR</button></div>
+<div id="tlw"><div class="bar">
+<button id="play" class="on">▶ Spela</button><button id="fromstart" title="Spela från början">⏮ Från början</button><span id="time">0:00.0</span>
+<button id="addc">+ Cue här</button><button id="upc">Spara ljuset i cue</button><button id="delc" class="danger">Ta bort cue</button>
+<label class="file" style="display:inline-flex"><button tabindex="-1" type="button">Ladda låt</button><input id="song" type="file" accept="audio/*" aria-label="Ladda låt"></label><span id="songn">Ingen låt</span><button id="tabortlat" type="button" title="Ta bort låten från den här showen (ljuset blir kvar)">Ta bort låt</button>
+<span style="margin-left:auto" class="btns"><button id="zo" aria-label="Zooma ut tidslinjen">−</button><button id="zi" aria-label="Zooma in tidslinjen">+</button></span>
+</div><div id="tl"><div id="tli"><canvas id="tlc"></canvas><div id="ph"></div></div></div></div>
+<aside><div class="tabs"><button data-tab="fix" class="on">Armaturer</button><button data-tab="cues">Cues</button><button data-tab="room">Rummet</button><button data-tab="list">Rigglista</button></div><div id="pn"></div></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/TransformControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st=t=>{$('#st').textContent=t};
+let msgT=0;const flash=t=>{$('#msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>{$('#msg').textContent=''},2600)};
+if(!window.THREE||!THREE.OrbitControls||!THREE.TransformControls){$('#msg').textContent='3D-motorn kunde inte laddas. Ladda om sidan.';throw new Error('three missing')}
+const TY={
+tube:{n:'LED-slang (neon)',a:1,c:'#ff2020',hang:1,ch:0,kind:'tube'},
+cube:{n:'LED-kub',a:1,c:'#ffb020',hang:1,ch:18,kind:'cube'},
+par:{n:'LED PAR',a:25,c:'#3a7bff',hang:1,ch:8},
+bar:{n:'LED-bar (golv)',a:60,c:'#ff3b30',hang:0,ch:12},
+strobe:{n:'Strobe',a:100,c:'#ffffff',hang:1,ch:4},
+laser:{n:'Laser',a:40,c:'#2bff6a',hang:1,ch:10},
+truss:{n:'Truss',a:0,c:'#8a8a96',hang:1,ch:0}};
+const EFF={none:'Ingen',ord:'EXXET-bokstäver blinkar',kick:'Kick (slår på takten)',kickm:'Kick, mjuk (andas på takten)',kickp:'Kick + bas-pluck (raka slangar)',klapp:'Klapp (slag 2 och 4)',vag:'Våg scen → bak',alt:'Växla zoner',gnist:'Gnistregn',puls:'Puls',strobe:'Strobe',chase:'Jaga (chase)',svep:'Svep',fan:'Solfjäder',regn:'Regnbåge',musik:'Följ musiken (låtens delar)'};
+const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ0123456789';
+const PATS={tube:['Fast','Jaga längs slangen','Gnistor','Andas (puls)','Regnbåge'],cube:['Fast','Flytande (video)','Ränder','Eld','Regnbåge']};
+const tubeM=f=>f.form===2?f.sag:f.form===1?f.len*2.5:f.len*1.15;const chOf=f=>f.type==='tube'?Math.ceil(tubeM(f)*4)*3:TY[f.type].ch;
+const SPD=[[.25,'¼'],[.5,'½'],[1,'1×'],[2,'2×'],[4,'4×']];
+const SW=['#ffffff','#ffd9a8','#ff3b30','#ff8a00','#ffe600','#2bff6a','#00e5ff','#3a7bff','#7a3bff','#ff4fa0'];
+const LS='exxet-glasannexet-v1';
+/* every tab is its own show: own rig copy, song, cues, saved in its own document */
+const SHOWS={shm:{doc:'shows/glasannexet',ls:LS,rv:11},techno2:{doc:'shows/glasannexet-techno2',ls:LS+'-techno2',rv:3}};
+let EGNA=[];try{EGNA=JSON.parse(localStorage.getItem('exxet-egna')||'[]').filter(e=>e&&/^u[a-z0-9]{4,14}$/.test(e.k)).slice(0,40)}catch(e){EGNA=[]}
+function regEgna(){for(const k of Object.keys(SHOWS))if(SHOWS[k].egen&&!EGNA.some(e=>e.k===k))delete SHOWS[k];for(const e of EGNA)SHOWS[e.k]={doc:'shows/glasannexet-'+e.k,ls:LS+'-'+e.k,rv:1,egen:true,namn:e.n,fil:e.f}}
+regEgna();
+let DOLDA=[];try{DOLDA=JSON.parse(localStorage.getItem('exxet-dolda')||'[]').filter(k=>k==='shm'||k==='techno2')}catch(e){DOLDA=[]}
+let SHOW='shm';try{const k=localStorage.getItem('exxet-vald-show');if(SHOWS[k])SHOW=k}catch(e){}
+if(DOLDA.includes(SHOW)){const v=Object.keys(SHOWS).find(k=>!DOLDA.includes(k));if(v)SHOW=v}
+let KUBSTIL='kub';try{const k=localStorage.getItem('exxet-kubstil');if(k==='trad'||k==='akryl')KUBSTIL=k}catch(e){}
+const LSK=()=>SHOWS[SHOW].ls;
+const uid=()=>Math.random().toString(36).slice(2,10);
+const num=(v,d,lo,hi)=>{v=Number(v);if(!isFinite(v))v=d;return Math.min(hi,Math.max(lo,v))};
+const hex=(v,d)=>/^#[0-9a-f]{6}$/i.test(v)?v.toLowerCase():d;
+const r1=v=>Math.round(v*100)/100;
+const fmt=t=>{t=Math.max(0,t);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+
+const WT={glass:'Fönster',wall:'Vit vägg',curtain:'Röd ridå'};
+function blank(){return{rv:SHOWS[SHOW].rv,room:{L:24,W:12.5,H:4.4,stageD:3,stageH:0,stageW:10,walls:{stage:'curtain',back:'wall',left:'glass',right:'wall'},ceil:'tak',furn:'none',house:.02,bar:1,vip:3},haze:.6,bpm:128,dur:180,song:'',fixtures:[],cues:[]}}
+function cleanRoom(r){r=r||{};const d=blank().room,w=r.walls||{},wl={};for(const k of['stage','back','left','right'])wl[k]=WT[w[k]]?w[k]:d.walls[k];
+ return{L:num(r.L,d.L,4,80),W:num(r.W,d.W,3,60),H:num(r.H,d.H,2,20),stageD:num(r.stageD,d.stageD,0,20),stageH:num(r.stageH,d.stageH,0,2),stageW:num(r.stageW,d.stageW,0,60),walls:wl,ceil:r.ceil==='glas'?'glas':'tak',furn:['none','langbord','rundbord'].includes(r.furn)?r.furn:d.furn,house:num(r.house,d.house,0,1),bar:r.bar===0?0:1,vip:Math.round(num(r.vip,d.vip,0,3))}}
+function effC(e){e=e||{};return{type:EFF[e.type]?e.type:'none',target:(e.target==='alla'||(TY[e.target]&&e.target!=='truss'))?e.target:'alla',speed:num(e.speed,1,.25,4)}}
+function clean(o){
+ if(!o||typeof o!=='object'||o.rv!==SHOWS[SHOW].rv)return demo();
+ if(Array.isArray(o.cues)&&Array.isArray(o.fixtures))for(const c of o.cues)if(c&&typeof c.S==='string'){const sv={};
+  for(const p of c.S.split(';')){if(!p)continue;const a=p.split(','),f=o.fixtures[+a[0]];if(!f||!f.id)continue;sv[f.id]={color:'#'+a[1],int:+a[2],pat:+a[3]||0,pan:+a[4]||0,tilt:+a[5]||0,angle:a[6]!==undefined?+a[6]:20}}c.states=sv}
+ const b=blank();b.room=cleanRoom(o.room);
+ b.haze=num(o.haze,.6,0,1);b.bpm=num(o.bpm,128,40,220);b.dur=num(o.dur,180,10,1800);b.song=String(o.song||'').slice(0,120);b.beat0=num(o.beat0,0,0,10);if(o.ingenLat)b.ingenLat=1;
+ const ids=new Set();
+ b.fixtures=(Array.isArray(o.fixtures)?o.fixtures:[]).slice(0,300).filter(f=>f&&TY[f.type]).map(f=>{let id=String(f.id||'').replace(/[^\w-]/g,'').slice(0,24)||uid();if(ids.has(id))id=uid();ids.add(id);const t=TY[f.type];
+  return{id,type:f.type,name:String(f.name||t.n).slice(0,60),x:num(f.x,0,-100,100),y:num(f.y,3,0,30),z:num(f.z,0,-100,100),pan:num(f.pan,0,-360,360),tilt:num(f.tilt,0,-180,180),color:hex(f.color,t.c),int:num(f.int,1,0,1),angle:num(f.angle,t.a||1,.5,120),len:num(f.len,8,.2,40),sag:num(f.sag,.8,0,4),pat:Math.round(num(f.pat,0,0,4)),form:Math.round(num(f.form,0,0,2)),bokst:f.bokst&&LET.includes(String(f.bokst).toUpperCase().slice(0,1))?String(f.bokst).toUpperCase().slice(0,1):''}});
+ b.cues=(Array.isArray(o.cues)?o.cues:[]).slice(0,500).filter(c=>c&&typeof c==='object').map(c=>{const e=c.eff||{},states={},s=c.states&&typeof c.states==='object'?c.states:{};
+  for(const k of Object.keys(s)){if(!ids.has(k))continue;const v=s[k]||{};states[k]={pan:num(v.pan,0,-360,360),tilt:num(v.tilt,0,-180,180),color:hex(v.color,'#ffffff'),int:num(v.int,0,0,1),angle:num(v.angle,20,.5,120),pat:Math.round(num(v.pat,0,0,4))}}
+  return{id:String(c.id||'').replace(/[^\w-]/g,'').slice(0,24)||uid(),t:num(c.t,0,0,1800),name:String(c.name||'Cue').slice(0,60),fade:num(c.fade,2,0,60),eff:effC(e),eff2:effC(c.eff2),states}}).sort((a,b)=>a.t-b.t);
+ return b}
+function demo(){return SHOWS[SHOW]&&SHOWS[SHOW].egen?demoEgen():SHOW==='techno2'?demoTechno2():demoShm()}
+function demoEgen(){const s=demoShm();s.cues=[];s.song=SHOWS[SHOW].fil||'';s.bpm=128;s.beat0=0;s.dur=240;
+ s.cues.push({id:uid(),t:0,name:'Mörker',fade:0,eff:{type:'none',target:'alla',speed:1},eff2:{type:'none',target:'alla',speed:1},states:{}});return s}
+function demoShm(){
+ const s=blank(),R=s.room,{L,W,H}=R;s.dur=60;
+ let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const cnt={};const add=(type,x,y,z,o)=>{const t=TY[type];cnt[type]=(cnt[type]||0)+1;const f=Object.assign({id:uid(),type,name:t.n.replace(' (golv)','').replace(' (neon)','')+' '+cnt[type],x,y,z,pan:0,tilt:0,color:t.c,int:1,angle:t.a||1,len:3,sag:.8,pat:0,form:0},o);s.fixtures.push(f);return f};
+ /* like the XOYO reference: a few long thin swags high up crossing at all angles, a dense low tangle of loops under them,
+    single strands hanging straight down, and cubes spread out in the gaps at different heights */
+ const fx0=-L/2+R.stageD+1,fx1=L/2-1.5,fz=W/2-1.2,inX=()=>fx0+rnd()*(fx1-fx0),inZ=()=>rnd()*2*fz-fz;
+ /* the row behind the DJ: 16 tubes start side by side on the stage wall above the booth, then fan out over the whole room */
+ const r2=v=>Math.round(v*100)/100,NF=16,xs=-L/2+.35,ys=H-.45;
+ for(let i=0;i<NF;i++){const zs=(i-(NF-1)/2)*.14,xe=xs+7+rnd()*(L-R.stageD-9),ze=(i/(NF-1)*2-1)*(W/2-1.3)+(rnd()-.5)*.8,dx=xe-xs,dz=ze-zs;
+  add('tube',r2((xs+xe)/2),ys,r2((zs+ze)/2),{len:r2(Math.hypot(dx,dz)),sag:r1(.5+rnd()*.6),pan:Math.round(Math.atan2(-dz,dx)*180/Math.PI),name:'Från DJ'});
+  /* the same tube first runs straight down the wall behind the booth, all 16 side by side, before it goes up and out */
+  add('tube',r2(xs-.04),ys,r2(zs),{len:.06,sag:r1(ys-R.stageH-1.15),pan:90,form:2,name:'Bakom DJ'})}
+ for(let i=0;i<6;i++)add('tube',r1(inX()),r1(H-.3-rnd()*.25),r1(inZ()*.85),{len:r1(4+rnd()*3.5),sag:r1(.7+rnd()*.9),pan:Math.round(rnd()*360-180),name:'Båge'});
+ for(let i=0;i<46;i++)add('tube',r1(inX()),r1(H-1.25-rnd()*.25),r1(inZ()),{len:r1(1.4+rnd()*1.8),sag:r1(.1+rnd()*.3),pan:Math.round(rnd()*360-180),form:1,name:'Slinga'});
+ for(let i=0;i<8;i++)add('tube',r1(inX()),r1(H-.5),r1(inZ()*.8),{len:.06,sag:r1(1.6+rnd()*.5),pan:Math.round(rnd()*180),form:2,name:'Rakt ner'});
+ const pend=[];for(let x=-L/2+2;x<L/2-1;x+=2.6)for(const z of[-W*.42,-W*.22,0,W*.22,W*.42])pend.push([x,z]);
+ const cubes=[];for(let tries=0;cubes.length<11&&tries<4000;tries++){const x=fx0+.5+rnd()*(fx1-fx0-1),z=rnd()*(W-4)-(W-4)/2;
+  if(cubes.some(c=>Math.hypot(c[0]-x,c[1]-z)<3.2)||pend.some(p=>Math.hypot(p[0]-x,p[1]-z)<.9))continue;cubes.push([x,z])}
+ for(const[x,z]of cubes)add('cube',r1(x),r1(H-1.45-rnd()*.75),r1(z),{len:r1(.55+rnd()*.3),pan:Math.round(rnd()*90),tilt:Math.round(rnd()*16-8)});
+ {const cs=s.fixtures.filter(f=>f.type==='cube').sort((a,b)=>a.x-b.x);for(let g=0;g+5<=cs.length;g+=5)cs.slice(g,g+5).sort((a,b)=>b.z-a.z).forEach((f,i)=>f.bokst='EXXET'[i])}
+ /* order stage -> back so a chase runs through the room as a wave; number names in that order */
+ s.fixtures.sort((a,b)=>a.type<b.type?1:a.type>b.type?-1:a.x-b.x);const nn={};for(const f of s.fixtures){const b=f.type==='cube'?'LED-kub':f.name;nn[b]=(nn[b]||0)+1;f.name=b+' '+nn[b]}
+ const snap=fn=>{const o={};for(const f of s.fixtures){if(f.type==='truss')continue;const v={pan:f.pan,tilt:f.tilt,color:f.color,int:0,angle:f.angle,pat:f.pat};fn(f,v);o[f.id]=v}return o};
+ const ORD={type:'ord',target:'cube',speed:1};
+ const cue=(t,name,fade,eff,fn,eff2)=>s.cues.push({id:uid(),t,name,fade,eff:Object.assign({type:'none',target:'alla',speed:1},eff),eff2:Object.assign({type:'none',target:'alla',speed:1},eff2),states:snap(fn)});
+ const T_=f=>f.type==='tube';
+ /* Låten: Swedish House Mafia, Madison Square Garden 2011, intro + 3 min (shm-msg-intro.mp3).
+    126 BPM. Publiken 0–9 s, basen andas 9 s, hi-hats 22 s, groove 45 s, basen ur 53 s, buildup 87 s,
+    DROP 102,4 s, breakdown 128 s, DROP 2 147,2 s, sista smällen 176,7 s, uttoning till 183 s */
+ s.bpm=126;s.dur=183;s.song='shm-msg-intro.mp3';
+ const B=60/126.02,D=102.42,bt=k=>Math.round((D+k*B)*100)/100,br=k=>bt(4*k);
+ const x0=-L/2+R.stageD,zone=f=>Math.max(0,Math.min(3,Math.floor((f.x-x0)/(L-R.stageD)*4)));
+ /* Cinematiskt och exklusivt: mörkt rum, få saker tända åt gången, varmt vitt/guld, djupt rött och isblått */
+ const RED='#ff1020',DRED='#a0000a',GOLD='#ffb060',WARM='#ffe2b8',ICE='#a8d8ff',BLUE='#2a3cff',WHITE='#ffffff';
+ const tub=c=>(f,v)=>{v.int=1;v.color=T_(f)?c(f):WARM;v.pat=0;if(!T_(f))v.int=.55};
+ const E=(type,target,speed)=>({type,target,speed});
+ /* urval: DJ-väggen, solfjädern, slingorna, bågarna, raka, kuberna (0 = närmast publiken längst bak) */
+ const DJ=f=>f.name.startsWith('Bakom DJ'),FAN=f=>f.name.startsWith('Från DJ'),SL=f=>f.name.startsWith('Slinga'),
+  BG=f=>f.name.startsWith('Båge'),RN=f=>f.name.startsWith('Rakt ner'),TU=T_,CU=f=>f.type==='cube';
+ const CS=s.fixtures.filter(CU).sort((p,q)=>q.x-p.x),C=(...ix)=>f=>CU(f)&&ix.includes(CS.indexOf(f));
+ const st=(...p)=>(f,v)=>{for(const[sel,col,i]of p)if(sel(f)){v.int=i;v.color=col;v.pat=0}};
+ const r2_=t=>Math.round(t*100)/100;
+ /* en smäll: tänds direkt, klingar sedan ut till nästa läge */
+ const hit=(t,name,on,dec,after,e)=>{cue(t,name,0,e||{},on);cue(r2_(t+.08),'·',dec,e||{},after)};
+ const B0=[DJ,GOLD,.06],P=[[DJ,GOLD,.35],[BG,GOLD,.15],[FAN,ICE,.12]],PU={type:'puls',target:'tube',speed:.25};
+
+ /* INTRO – ljuset följer varje filmisk detalj */
+ cue(0,'Mörker',0,{},()=>{});
+ hit(.32,'Smäll · DJ-väggen tänds',st([DJ,WARM,1]),1.1,st(B0));
+ hit(1.54,'Eko · närmaste kuben',st(B0,[C(0),ICE,.8]),.8,st(B0));
+ hit(2.46,'Smäll · rött',st([DJ,RED,.9]),.45,st([DJ,DRED,.08]));
+ cue(3.02,'Slag · kub',0,{},st([DJ,DRED,.08],[C(10),WHITE,.7]));
+ cue(3.16,'·',0,{},st([DJ,DRED,.08],[C(10,7),WHITE,.7]));
+ cue(3.38,'·',0,{},st([DJ,DRED,.08],[C(10,7,4),WHITE,.7]));
+ hit(3.7,'Smäll · allt varmt',st([DJ,WARM,1],[CU,WARM,.9]),1.3,st(B0));
+ hit(5.3,'Glimt · raka slangar',st(B0,[RN,ICE,.7]),.5,st(B0));
+ hit(5.92,'Smäll · solfjädern isblå',st(B0,[FAN,ICE,1]),.7,st(B0,[FAN,ICE,.04]));
+ hit(6.7,'Slag · röd kub',st(B0,[C(2),RED,.9]),.2,st(B0));
+ hit(6.98,'Slag · röd kub',st(B0,[C(8),RED,.9]),.2,st(B0));
+ cue(7.3,'Svällning',.65,{},st([DJ,GOLD,.55],[FAN,WARM,.45]));
+ hit(8,'BOOM · djupröd',st([TU,DRED,1]),.9,st([DJ,DRED,.1]));
+ hit(9.04,'Ensam kub',st([DJ,DRED,.1],[C(5),WHITE,.8]),1.2,st([DJ,DRED,.08]));
+ cue(10.4,'Ljudmatta · guld andas',3,PU,st([DJ,GOLD,.4],[BG,GOLD,.2]));
+ hit(15.18,'Glimt · kub',st([DJ,GOLD,.4],[BG,GOLD,.2],[C(1),ICE,.7]),.6,st([DJ,GOLD,.4],[BG,GOLD,.2]),PU);
+ cue(15.92,'Svällning · isblått stiger',.9,PU,st([DJ,GOLD,.45],[BG,GOLD,.25],[FAN,ICE,.6]));
+ cue(16.9,'Sjunker',.5,PU,st(...P));
+ hit(17.48,'Glimt · kub',st(...P,[C(6),ICE,.7]),.8,st(...P),PU);
+ hit(18.94,'Glimt · kub',st(...P,[C(3),ICE,.7]),.6,st(...P),PU);
+ hit(19.66,'Smäll · DJ-väggen',st(...P,[DJ,WARM,1]),.3,st(...P));
+ hit(20.04,'Smäll · solfjädern',st(...P,[FAN,WARM,1]),.35,st(...P));
+ hit(20.48,'Smäll · slingorna',st(...P,[SL,WARM,.9]),1.6,st([DJ,GOLD,.2]));
+ cue(22.34,'Trumvirvel · kuberna',0,E('chase','cube',4),st([DJ,GOLD,.2],[CU,ICE,.9]));
+ cue(23.28,'Hi-hats · EXXET avslöjas',.1,ORD,st([DJ,GOLD,.45],[FAN,ICE,.2]),E('kick','tube',1));
+ cue(28.04,'Bågarna vaknar',1,E('vag','tube',1),st([DJ,GOLD,.45],[BG,GOLD,.6],[FAN,ICE,.2]),ORD);
+ cue(33.64,'Andhämtning · bara EXXET',0,ORD,()=>{});
+ cue(34.22,'Tillbaka · rött i djupet',0,E('kick','tube',1),st([DJ,DRED,.85],[SL,DRED,.25]),ORD);
+ hit(38.88,'BOOM · rött',st([TU,DRED,1]),.45,st([DJ,DRED,.3]));
+ hit(40.42,'Smäll · solfjädern vit',st([DJ,DRED,.3],[FAN,WHITE,1]),.35,st([DJ,DRED,.3]));
+ hit(40.88,'Smäll · DJ-väggen vit',st([DJ,WHITE,1]),.9,st([DJ,GOLD,.4],[FAN,ICE,.3]));
+ cue(41.9,'Mörkt groove',.3,E('kick','tube',1),st([DJ,GOLD,.5],[FAN,ICE,.3]),ORD);
+ cue(43,'Basen ur · raka linjer',.5,ORD,st([RN,ICE,.5]));
+ cue(44.22,'Basen tillbaka',0,E('kick','tube',1),st([RN,ICE,.6],[DJ,GOLD,.5]),ORD);
+ cue(45.64,'Groove · rött och guld',0,E('kick','alla',1),st([DJ,RED,1],[FAN,DRED,.7],[SL,DRED,.35]),E('vag','tube',1));
+ cue(53,'Basen ur · EXXET',.3,ORD,st([RN,ICE,.45]));
+ hit(54.7,'Smäll · solfjädern',st([RN,ICE,.45],[FAN,WARM,1]),.7,st([RN,ICE,.3]));
+ cue(55.5,'Tillbaka · isblå våg',0,E('vag','tube',2),st([SL,ICE,.7],[BG,ICE,.4],[DJ,WHITE,.5]),ORD);
+ cue(64.3,'Guld pumpar',0,E('kick','alla',1),st([DJ,GOLD,1],[FAN,GOLD,.7],[BG,GOLD,.5]),E('chase','tube',2));
+ cue(71.95,'Isvit dubbelvåg + EXXET',0,E('vag','tube',2),st([TU,ICE,.8],[DJ,WHITE,.8]),ORD);
+ cue(79.57,'Rött i mörkret',0,E('alt','tube',1),st([TU,DRED,.8],[DJ,RED,1]),E('kick','tube',1));
+ /* BUILDUP – allt ner, sedan växer det mot droppet */
+ cue(br(-8),'BUILDUP · allt ner',.05,{},(f,v)=>{if(T_(f)){v.int=.2;v.color=WHITE;v.pat=2}});
+ for(let k=-7;k<=-2;k++){const p=(k+8)/7,e=k<=-4?{type:'puls',target:'tube',speed:k<=-6?1:2}:{type:'strobe',target:'alla',speed:k===-3?1:2};
+  cue(br(k),'Buildup '+(k+9)+'/8',.1,e,(f,v)=>{if(T_(f)){v.int=Math.min(1,.2+p*.9);v.color=k>=-3?WHITE:ICE;v.pat=k>=-3?0:2}else if(k>=-4){v.int=p;v.color=WHITE;v.pat=2}})}
+ cue(bt(-4),'Andas in · svart',0,{},()=>{});
+ cue(bt(-2),'Smällen innan · strobe',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ /* DROP 1 – något på varje slag, men stramt: få färger, mörkt mellan slagen */
+ cue(br(0),'DROP · vit smäll',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(1),'Röd kick + våg',0,E('kick','alla',1),(f,v)=>{v.int=T_(f)?1:.5;v.color=T_(f)?RED:WARM;v.pat=0},E('vag','tube',2));
+ cue(br(1),'Rött/vitt växlar',0,E('alt','alla',1),tub(f=>zone(f)%2?WHITE:RED),E('kick','tube',2));
+ cue(br(2),'Gnistregn + EXXET',0,E('gnist','tube',1),(f,v)=>{if(T_(f)){v.int=1;v.color=WARM;v.pat=0}},ORD);
+ cue(br(3),'Blå våg, kuberna blixtrar',0,E('vag','tube',2),(f,v)=>{v.int=T_(f)?1:.6;v.color=T_(f)?BLUE:WHITE;v.pat=0},E('strobe','cube',2));
+ cue(br(4),'Isblått/guld pumpar',0,E('kick','alla',2),tub(f=>zone(f)%2?GOLD:ICE),E('chase','tube',4));
+ cue(br(5),'Rött/vitt per slag',0,E('alt','alla',2),tub(f=>zone(f)%2?WHITE:RED),E('kick','alla',1));
+ cue(br(6),'Isvit dubbelvåg',0,E('vag','tube',4),(f,v)=>{if(T_(f)){v.int=1;v.color=ICE;v.pat=0}},ORD);
+ cue(bt(26),'Basen ur · svart andetag',0,ORD,()=>{});
+ cue(bt(28),'Fill · strobe',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(30),'Andra halvan · vit smäll',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(31),'Guld kick + våg',0,E('kick','alla',1),tub(f=>DJ(f)?RED:GOLD),E('vag','tube',2));
+ cue(bt(36),'Blått växlar + gnistor',0,E('alt','tube',2),(f,v)=>{if(T_(f)){v.int=1;v.color=zone(f)%2?BLUE:ICE;v.pat=0}},E('gnist','tube',1));
+ cue(bt(40),'Isblå jakt + EXXET',0,E('chase','tube',4),(f,v)=>{if(T_(f)){v.int=1;v.color=ICE;v.pat=0}},ORD);
+ cue(bt(44),'Rött kaos',0,E('gnist','alla',2),tub(()=>RED),E('strobe','cube',4));
+ cue(bt(48),'Guld på kicken',0,E('kick','alla',1),tub(()=>GOLD),E('vag','tube',2));
+ cue(bt(52),'Strobe in i breakdown',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ /* BREAKDOWN – nästan svart, bara EXXET, sedan stiger det mot drop 2 */
+ cue(bt(54),'Breakdown · bara EXXET',.4,ORD,()=>{});
+ cue(bt(60),'Blå andning',3,{type:'puls',target:'tube',speed:.5},st([DJ,BLUE,.4],[RN,BLUE,.3]),ORD);
+ cue(bt(76),'Isvitt stiger',4,{type:'puls',target:'tube',speed:1},st([DJ,ICE,.7],[RN,ICE,.6],[FAN,ICE,.4]),ORD);
+ cue(bt(84),'Strobe bygger',0,E('strobe','cube',2),(f,v)=>{v.int=T_(f)?.7:1;v.color=WHITE;v.pat=0});
+ cue(bt(88),'Strobe allt',0,E('strobe','alla',4),(f,v)=>{v.int=T_(f)?.7:1;v.color=WHITE;v.pat=0});
+ cue(bt(92),'Andas in · svart',0,{},()=>{});
+ /* DROP 2 och FINAL */
+ cue(bt(94),'DROP 2 · vit smäll',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(95),'Drop 2 · röd kick + våg',0,E('kick','alla',1),tub(f=>zone(f)%2?DRED:RED),E('vag','tube',2));
+ cue(bt(102),'Gnistregn + EXXET',0,E('gnist','tube',1),(f,v)=>{if(T_(f)){v.int=1;v.color=WARM;v.pat=0}},ORD);
+ cue(bt(110),'Blå våg, kuberna blixtrar',0,E('vag','tube',2),(f,v)=>{v.int=T_(f)?1:.6;v.color=T_(f)?BLUE:WHITE;v.pat=0},E('strobe','cube',2));
+ cue(bt(118),'Isblått/guld pumpar',0,E('kick','alla',2),tub(f=>zone(f)%2?GOLD:ICE),E('chase','tube',4));
+ cue(bt(122),'Basen ur · svart andetag',0,ORD,()=>{});
+ cue(bt(124),'Fill · strobe',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(126),'Final · EXXET',0,E('alt','tube',2),(f,v)=>{if(T_(f)){v.int=1;v.color=zone(f)%2?WHITE:RED;v.pat=0}},ORD);
+ cue(bt(134),'Vitt på kicken',0,E('kick','alla',1),tub(()=>WHITE),E('vag','tube',2));
+ cue(bt(142),'Rött/vitt per slag',0,E('alt','alla',2),tub(f=>zone(f)%2?WHITE:RED),E('kick','alla',1));
+ cue(bt(150),'Guld + gnistor',0,E('gnist','alla',2),tub(()=>GOLD),E('kick','alla',2));
+ cue(bt(154),'Strobe mot slutet',0,E('strobe','alla',4),(f,v)=>{v.int=1;v.color=WHITE;v.pat=0});
+ cue(bt(156),'Sista smällen · röd våg',0,E('vag','tube',4),tub(()=>RED),E('kick','alla',1));
+ cue(bt(160),'Uttoning · EXXET',4,ORD,st([DJ,DRED,.25]));
+ cue(182.2,'Slut',.6,{},()=>{});
+ return s}
+function demoTechno2(){
+ /* Ny technoshow (7 dec), byggd med det jag läste mig till (Desktop/Exxet/LJUSDESIGN-KUNSKAP.md):
+    · cues är skiljetecken på fraserna, inte ett eko av varje slag
+    · varje del har en temperatur 1–5 som styr hur mycket av slagen som syns:
+      1 = stilla, långsam andning · 2 = mjuk kick (andas) · 3 = full kick på några grupper · 4 = rörelse i hela rummet · 5 = allt
+    · samma palett hela vägen (vitt, isblått, rött, djuprött); drop 1 är röd, drop 2 kall (isblått/vitt), så grannar aldrig ser likadana ut
+    · andningspaus efter varje topp; bråkdel mörker före varje drop
+    · sparat till drop 3: bågarna högt upp får full styrka först där, och kuberna slår på klappen (2 och 4) först där
+    Takterna är uppmätta (entre.py): ny synt 16, basen ur 28–31, groove 32, synten växer 36, uppbyggnad 48, DROP 64, riff 80–95,
+    tystnad 96, filter 104 (synt 108/112/116), stegring 120, DROP 2 152, avbrott 184, DROP 3 192 (synt-stöt var 4:e takt 196–220), synten slutar 224, outro 241. */
+ const s=demoShm(),R=s.room,{L}=R;s.cues=[];
+ s.bpm=126;s.dur=492;s.song='x-pollination.mp3';s.beat0=.149;
+ /* takt 1 = första kicken 0,149 s (0,63 s var ett slag för sent – droppen kommer 122,05 s) */
+ const B=60/126,O=.149,bt=k=>Math.round((O+k*B)*1000)/1000,br=k=>bt(4*k),bar=4*B;
+ const x0=-L/2+R.stageD,zone=f=>Math.max(0,Math.min(3,Math.floor((f.x-x0)/(L-R.stageD)*4)));
+ const snap=fn=>{const o={};for(const f of s.fixtures){if(f.type==='truss')continue;const v={pan:f.pan,tilt:f.tilt,color:f.color,int:0,angle:f.angle,pat:f.pat};fn(f,v);o[f.id]=v}return o};
+ const cue=(t,name,fade,eff,fn,eff2)=>s.cues.push({id:uid(),t,name,fade,eff:Object.assign({type:'none',target:'alla',speed:1},eff),eff2:Object.assign({type:'none',target:'alla',speed:1},eff2),states:snap(fn)});
+ const E=(type,target,speed)=>({type,target,speed}),ORD=E('ord','cube',1),NO={};
+ const T_=f=>f.type==='tube',DJ=f=>f.name.startsWith('Bakom DJ'),FAN=f=>f.name.startsWith('Från DJ'),SL=f=>f.name.startsWith('Slinga'),
+  BG=f=>f.name.startsWith('Båge'),RN=f=>f.name.startsWith('Rakt ner'),TU=T_,CU=f=>f.type==='cube',ALL=()=>true;
+ const st=(...p)=>(f,v)=>{for(const[sel,col,i]of p)if(sel(f)){v.int=i;v.color=col;v.pat=0}};
+ const WHITE='#ffffff',ICE='#a8d8ff',RED='#ff1020',DRED='#a0000a';
+ const zz=(a,b,ci,cc)=>(f,v)=>{v.pat=0;if(T_(f)&&!BG(f)){v.int=ci;v.color=zone(f)%2?a:b}};
+ const ALLW=st([ALL,WHITE,1]),BLACK=()=>{};
+ const SOFT=E('kickm','tube',1),K=E('kick','tube',1),KA=E('kick','alla',1),SLOW=E('puls','tube',.25);
+ /* Bas-plucken (en sextondel efter kick 2) spelas nästan hela låten. Den får fokus – raka slangarna blinkar bara på den – där den hörs mest:
+    ny synt 16–27, groove 32–47, drop 1 64–71, stegringen 128–135, drop 2 152–159 och 164–183, drop 3 192–207. Ur när basen går ur (28) och i uppbyggnaderna. */
+ const PL=E('kickp','tube',1),PLS=E('kickp','tube',.5),PLA=E('kickp','alla',1),PLF=f=>RN(f);
+
+ /* INTRO – temperatur 1: bara DJ-väggen och raka slangar, stilla andning (kick och bas finns i musiken, ljuset väntar) */
+ cue(0,'Mörker',0,NO,BLACK);
+ cue(br(0),'T1 · DJ-väggen andas',2*bar,SLOW,st([DJ,WHITE,.3],[RN,ICE,.15]));
+ cue(br(8),'EXXET (en gång)',0,SLOW,st([DJ,WHITE,.3],[RN,ICE,.15]),ORD);
+ cue(br(12),'·',0,SLOW,st([DJ,WHITE,.3],[RN,ICE,.15]));
+ cue(br(15),'Riser · slingorna tonar upp',bar,SLOW,st([DJ,WHITE,.35],[RN,ICE,.18],[SL,WHITE,.25]));
+ /* T2: ny synt – kicken syns första gången, mjukt */
+ cue(br(16),'T2 · ny synt, bas-plucken i raka slangar',0,PLS,st([DJ,WHITE,.45],[RN,ICE,.7],[FAN,ICE,.35]));
+ cue(br(28),'Basen ur · hi-hats i slingorna',0,E('gnist','tube',.5),st([SL,WHITE,.35],[FAN,ICE,.25],[DJ,WHITE,.2]));
+ cue(br(31),'Fill (turnaround)',0,E('chase','tube',4),st([SL,WHITE,.6],[DJ,WHITE,.5]));
+ /* T3: groove – full kick, men bara på DJ och raka slangar */
+ cue(br(32),'T3 · groove, kick + bas-pluck',0,PL,st([DJ,WHITE,.8],[RN,WHITE,1],[FAN,ICE,.4],[CU,ICE,.2]));
+ cue(br(36),'Synten växer · solfjädern lyfter',2*bar,PL,st([DJ,WHITE,.8],[RN,WHITE,1],[FAN,ICE,.6],[CU,ICE,.25]),E('vag','tube',.5));
+ cue(br(40),'EXXET',0,PL,st([DJ,WHITE,.8],[RN,WHITE,1],[FAN,ICE,.6],[CU,ICE,.25]),ORD);
+ cue(br(44),'·',0,PL,st([DJ,WHITE,.8],[RN,WHITE,1],[FAN,ICE,.6],[SL,ICE,.3],[CU,ICE,.25]),E('vag','tube',.5));
+
+ /* UPPBYGGNAD – kicken lämnar ljuset, en lång toning mot vitt, pulsen blir snabbare var 4:e takt */
+ cue(br(48),'Uppbyggnad · kicken släpper',2*bar,E('puls','tube',.5),st([DJ,ICE,.45],[FAN,ICE,.45],[RN,ICE,.25],[SL,ICE,.25]));
+ cue(br(52),'Uppbyggnad 2/4',bar,E('puls','tube',1),st([DJ,ICE,.55],[FAN,ICE,.55],[RN,ICE,.3],[SL,ICE,.35],[BG,ICE,.25]));
+ cue(br(56),'Uppbyggnad 3/4',bar,E('puls','tube',2),st([DJ,WHITE,.65],[FAN,WHITE,.65],[RN,WHITE,.4],[SL,ICE,.45],[BG,ICE,.35],[CU,WHITE,.3]));
+ cue(br(60),'Uppbyggnad 4/4 · kicken borta',bar,E('puls','tube',4),st([TU,WHITE,.8],[BG,WHITE,.45],[CU,WHITE,.5]));
+ cue(br(62),'Kuberna blixtrar',0,E('strobe','cube',1),st([TU,WHITE,.5],[BG,WHITE,.3],[CU,WHITE,1]));
+ cue(br(63),'Strobe',0,E('strobe','alla',2),st([ALL,WHITE,1],[BG,WHITE,.5]));
+ cue(bt(255),'Mörker (andas in)',0,NO,BLACK);
+
+ /* DROP 1 – temperatur 5, rött; bågarna hålls tillbaka (sparas till drop 3) */
+ cue(br(64),'DROP 1 · en vit blixt',0,E('strobe','alla',4),st([ALL,WHITE,1],[BG,WHITE,.4]));
+ cue(bt(257),'Rött på kicken, plucken vit',0,PLA,(f,v)=>{zz(RED,RED,.9)(f,v);if(PLF(f)){v.int=1;v.color=WHITE}},E('vag','tube',2));
+ cue(br(72),'Rött/vitt växlar + EXXET',0,E('alt','tube',1),zz(WHITE,RED,.8),ORD);
+ cue(br(79),'Fill · hi-hats ur',0,E('chase','tube',4),st([DJ,RED,.9],[SL,RED,.9],[RN,RED,.9],[FAN,RED,.9]));
+ for(let b=80;b<=94;b+=2){const riff=b%4===0;
+  if(riff)cue(br(b),'Synt-riffet · solfjädern',0,K,st([FAN,ICE,1],[DJ,WHITE,.7],[CU,WHITE,.35]),E('vag','tube',2));
+  else cue(br(b),'Mellan riffen · rött',0,K,st([SL,RED,.8],[RN,RED,.7],[DJ,RED,.7]),b===86||b===94?ORD:NO)}
+
+ /* TYSTNAD – andningspaus (temperatur 1): nästan mörkt, bara synt-stötarna */
+ cue(br(96),'Andningspaus · EXXET',.6,ORD,BLACK);
+ cue(br(97),'Synt-stöt',0,NO,st([FAN,ICE,.5]));
+ cue(br(97)+.1,'·',1.6,NO,BLACK);
+ cue(br(101),'Synt-stöt',0,NO,st([FAN,ICE,.6]));
+ cue(br(101)+.1,'·',1.8,NO,BLACK);
+ cue(br(103),'Basen kryper in',bar,NO,st([DJ,DRED,.3]));
+
+ /* MÖRKT FILTER – temperatur 2: djuprött, kicken bara andas; en grupp till för varje gång synten växer */
+ cue(br(104),'T2 · mörkt filter',0,SOFT,st([DJ,DRED,.55],[RN,DRED,.3]));
+ cue(br(108),'Synten · solfjädern',.5,SOFT,st([DJ,DRED,.6],[RN,DRED,.35],[FAN,DRED,.35]));
+ cue(br(112),'Synten växer · slingorna',.5,SOFT,st([DJ,DRED,.65],[RN,DRED,.4],[FAN,DRED,.45],[SL,DRED,.3]),E('vag','tube',.5));
+ cue(br(116),'Filtret öppnas · rött',bar,K,st([DJ,RED,.85],[RN,RED,.6],[FAN,RED,.5],[SL,RED,.45]),E('vag','tube',1));
+ cue(br(118),'Riser',2*bar,E('puls','tube',2),st([TU,WHITE,.55],[BG,WHITE,.2]));
+
+ /* STEGRINGEN – från temperatur 2 till 4 under en minut */
+ cue(br(120),'T2 · stegringen, isblått',0,SOFT,st([DJ,ICE,.45],[RN,ICE,.25]));
+ cue(br(128),'Bas-plucken ensam i fokus',bar,PLS,st([DJ,ICE,.4],[RN,WHITE,1],[FAN,ICE,.3]));
+ cue(br(132),'T3 · hi-hats, kick + pluck',0,PL,st([DJ,WHITE,.6],[RN,WHITE,1],[FAN,ICE,.4],[SL,WHITE,.35]),E('gnist','tube',1));
+ cue(br(136),'Basen sjunker · kuberna',bar,K,st([DJ,WHITE,.65],[FAN,ICE,.5],[SL,WHITE,.4],[CU,ICE,.4],[BG,ICE,.3]),E('puls','tube',2));
+ cue(br(140),'T4 · synten lyfter, hela rummet',0,KA,st([TU,WHITE,.7],[BG,WHITE,.4],[CU,WHITE,.5]),E('vag','tube',2));
+ cue(br(144),'Kicken försvinner',2*bar,E('puls','tube',4),st([TU,WHITE,.85],[BG,WHITE,.5],[CU,WHITE,.7]),E('strobe','cube',.5));
+ cue(br(148),'Strobe',0,E('strobe','alla',1),st([ALL,WHITE,1],[BG,WHITE,.5]));
+ cue(br(150),'Strobe 2',0,E('strobe','alla',2),st([ALL,WHITE,1],[BG,WHITE,.5]));
+ cue(br(151),'Strobe max',0,E('strobe','alla',4),st([ALL,WHITE,1],[BG,WHITE,.5]));
+ cue(bt(607),'Mörker (andas in)',0,NO,BLACK);
+
+ /* DROP 2 – temperatur 5, men kallt: isblått och vitt (inte drop 1:s rött); rött bara när riffet spelar */
+ cue(br(152),'DROP 2 · en vit blixt',0,E('strobe','alla',4),st([ALL,WHITE,1],[BG,WHITE,.4]));
+ cue(bt(609),'Isblått/vitt på kicken, plucken röd',0,PLA,(f,v)=>{zz(WHITE,ICE,.85)(f,v);if(PLF(f)){v.int=1;v.color=RED}},E('vag','tube',2));
+ cue(br(156),'Synten · isblå jakt + EXXET',0,E('chase','tube',2),st([DJ,ICE,1],[FAN,ICE,1],[SL,ICE,1],[RN,ICE,1]),ORD);
+ cue(br(160),'Vitt/isblått växlar',0,E('alt','tube',1),zz(WHITE,ICE,.85),K);
+ cue(br(164),'Riffet · rött i solfjädern, plucken vit',0,PL,(f,v)=>{zz(WHITE,ICE,.7)(f,v);if(FAN(f)){v.int=1;v.color=RED}if(PLF(f)){v.int=1;v.color=WHITE}},E('vag','tube',2));
+ cue(br(168),'Slagverket växer · gnistregn',0,E('gnist','tube',2),st([DJ,WHITE,1],[RN,ICE,1],[SL,ICE,1],[FAN,ICE,.8],[CU,WHITE,.5]),ORD);
+ cue(br(176),'Vit dubbelvåg, plucken röd',0,E('vag','tube',4),st([DJ,WHITE,1],[RN,RED,1],[SL,WHITE,1],[FAN,WHITE,1],[CU,WHITE,.6]),PL);
+ cue(br(183),'Fill',0,E('strobe','alla',2),st([ALL,WHITE,1],[BG,WHITE,.5]));
+
+ /* AVBROTT – andningspaus (temperatur 2) innan sista toppen */
+ cue(br(184),'Andningspaus · rött andas',0,SOFT,st([DJ,RED,.6],[RN,RED,.3]),ORD);
+ cue(br(188),'Bygger · kuberna',0,E('kick','tube',2),st([DJ,RED,.7],[RN,RED,.6],[SL,RED,.5],[CU,WHITE,.8]),E('kick','cube',1));
+ cue(br(190),'Kuberna blixtrar',0,E('strobe','cube',2),st([DJ,RED,.8],[RN,RED,.7],[SL,RED,.6],[FAN,RED,.6],[CU,WHITE,1]));
+ cue(br(191),'Strobe max',0,E('strobe','alla',4),st([ALL,WHITE,1],[BG,WHITE,.6]));
+ cue(bt(767),'Mörker (andas in)',0,NO,BLACK);
+
+ /* DROP 3 – allt: bågarna får full styrka för första gången, kuberna slår på klappen (2 och 4).
+    Synt-stöten var fjärde takt lyfter bågarna och solfjädern i vitt. */
+ const base=b=>b<208?['Rött/vitt, bågarna fullt, plucken vit',PLA,(f,v)=>{zz(RED,WHITE,1)(f,v);if(BG(f)){v.int=1;v.color=RED}if(CU(f)){v.int=1;v.color=WHITE}if(PLF(f)){v.int=1;v.color=WHITE}},E('klapp','cube',1)]
+  :b<216?['Toppen · vit våg, klappen i kuberna',E('vag','tube',4),st([TU,WHITE,1],[CU,WHITE,1]),E('klapp','cube',1)]
+  :['Rött/isblått, klappen i kuberna',E('alt','tube',1),(f,v)=>{zz(RED,ICE,1)(f,v);if(BG(f)){v.int=1;v.color=ICE}if(CU(f)){v.int=1;v.color=WHITE}},E('klapp','cube',1)];
+ cue(br(192),'DROP 3 · allt vitt',0,E('strobe','alla',4),ALLW);
+ {const[n,e,fn,e2]=base(192);cue(bt(769),n,0,e,fn,e2)}
+ cue(br(200),'EXXET',0,KA,(f,v)=>{zz(RED,WHITE,1)(f,v);if(BG(f)){v.int=1;v.color=RED}if(CU(f)){v.int=1;v.color=WHITE}},ORD);
+ for(let b=196;b<=220;b+=4){if(b===200)continue;const[n,e,fn,e2]=base(b);
+  cue(br(b),'Synt-stöt · bågarna vita',0,b<208?PLA:KA,(f,v)=>{fn(f,v);if(BG(f)||FAN(f)){v.int=1;v.color=WHITE}},e2);
+  cue(br(b+1),n,0,e,fn,e2)}
+
+ /* NEDTRAPPNING OCH OUTRO – temperatur 3 → 1 */
+ cue(br(224),'T3 · synten slutar, isblått',bar,K,st([DJ,WHITE,.75],[FAN,ICE,.5],[SL,ICE,.4],[RN,ICE,.35],[CU,ICE,.3]),E('vag','tube',.5));
+ cue(br(232),'T2 · EXXET',bar,SOFT,st([DJ,WHITE,.6],[RN,ICE,.3],[FAN,ICE,.3]),ORD);
+ cue(br(241),'T1 · outro, DJ-väggen andas',2*bar,SLOW,st([DJ,WHITE,.35],[RN,ICE,.12]));
+ cue(br(248),'Outro tonar ner',2*bar,SLOW,st([DJ,ICE,.2]));
+ cue(br(255),'Sista takten · kuberna',0,E('chase','cube',.5),st([CU,ICE,.5]));
+ cue(br(256),'Slut · EXXET',.8,ORD,BLACK);
+ cue(491.2,'Slut',.6,NO,BLACK);
+ s.cues.sort((a,b)=>a.t-b.t);
+ return s}
+/* ---------- Egna shower: ladda en låt → analys i webbläsaren → ny ljusshow ----------
+   Analysen: låten delas i fyra band (kick/sub, bas, mellanregister, diskant). Tempot hittas med autokorrelation på anslagen
+   och finjusteras med en kam över hela låten (0,01 BPM, 5 ms fas). Takt 1 = där energin byter mest mellan takterna.
+   Delarna hittas där låtens innehåll byter (kicken in/ut, energi, bas, diskant), helst på 4/8-taktsgränser.
+   Showen byggs med samma regler som «Techno · ny» (LJUSDESIGN-KUNSKAP.md): temperatur per del, cues på fraserna,
+   mörker + en vit blixt före varje drop, drop 1 rött, nästa kallt, bågarna fullt och klappen i kuberna sparas till sista droppet. */
+const vila=()=>new Promise(r=>setTimeout(r,0));
+async function analyseraLat(blob,say){
+ say=say||(()=>{});
+ say('Läser låten…');await vila();
+ const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let buf;
+ try{buf=await ac.decodeAudioData(await blob.arrayBuffer())}finally{try{ac.close()}catch(e){}}
+ say('Delar upp låten i kick, bas, mellanregister och diskant…');await vila();
+ const sr=22050,hop=210,fps=sr/hop,n=Math.ceil(buf.duration*sr);
+ const oc=new OfflineAudioContext(4,n,sr),src=oc.createBufferSource(),mg=oc.createChannelMerger(4);src.buffer=buf;
+ const band=(type,f,q,i)=>{const b=oc.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;src.connect(b);b.connect(mg,0,i)};
+ band('lowpass',110,0,0);band('bandpass',220,1.1,1);band('bandpass',1800,.6,2);band('highpass',7000,0,3);
+ mg.connect(oc.destination);src.start();
+ const rb=await oc.startRendering();
+ say('Letar tempo och takt…');await vila();
+ const F=Math.floor(n/hop)-2,env=[],on=[];
+ for(let c=0;c<4;c++){const d=rb.getChannelData(c),e=new Float32Array(F);
+  for(let i=1;i<F;i++){let s=0;const a=(i-1)*hop+hop/2|0;for(let j=0;j<2*hop;j++){const v=d[a+j]||0;s+=v*v}e[i]=Math.log1p(Math.sqrt(s/(2*hop))*60)}
+  const o=new Float32Array(F);for(let i=2;i<F;i++){const x=e[i]-e[i-2];o[i]=x>0?x:0}env.push(e);on.push(o)}
+ const nov=new Float32Array(F),w=[1,.6,.4,.4];for(let i=0;i<F;i++)nov[i]=w[0]*on[0][i]+w[1]*on[1][i]+w[2]*on[2][i]+w[3]*on[3][i];
+ let mean=0;for(let i=0;i<F;i++)mean+=nov[i];mean/=F;const z=new Float32Array(F);for(let i=0;i<F;i++)z[i]=nov[i]-mean;
+ const acf=L=>{const l0=Math.floor(L),fr=L-l0;let s=0;for(let i=0;i+l0+1<F;i++)s+=z[i]*(z[i+l0]*(1-fr)+z[i+l0+1]*fr);return s};
+ let bb=120,bv=-Infinity;
+ for(let bpm=70;bpm<=180;bpm+=.5){const L=fps*60/bpm,v=(acf(L)+acf(2*L)/2+acf(4*L)/4)*Math.exp(-.5*(Math.log2(bpm/124)/.55)**2);if(v>bv){bv=v;bb=bpm}}
+ await vila();
+ const nb=120,comb=bpm=>{const P=60/bpm,h=new Float32Array(nb);for(let i=0;i<F;i++){const v=nov[i];if(v<=0)continue;const ph=(i/fps/P)%1;h[Math.floor(ph*nb)]+=v}
+  let bi=0,best=-1;for(let k=0;k<nb;k++){const v=h[k]+.6*(h[(k+1)%nb]+h[(k+nb-1)%nb]);if(v>best){best=v;bi=k}}return{v:best,ph:(bi+.5)/nb*P}};
+ let fb=bb,fc=comb(bb);for(let b=bb-1.5;b<=bb+1.5;b+=.01){const c=comb(b);if(c.v>fc.v){fc=c;fb=b}}
+ const ri=Math.round(fb);if(Math.abs(fb-ri)<.35){const c=comb(ri);if(c.v>=fc.v*.97){fb=ri;fc=c}}
+ const P=60/fb,OFS=0; // anslagen mäts en bråkdel efter själva slaget
+ let b0=fc.ph-OFS;if(b0<0)b0+=P;
+ const nBeat=Math.floor((buf.duration-b0)/P),be=[];
+ for(let k=0;k<nBeat;k++){const a=Math.floor((b0+k*P)*fps),e2=Math.min(F,Math.floor((b0+(k+1)*P)*fps));let s=0;for(let i=a;i<e2;i++)s+=env[0][i]+env[1][i]+env[2][i]+env[3][i];be.push(s/Math.max(1,e2-a))}
+ /* takt 1: delarna byter (kicken in/ut, nya ljud) exakt på takt 1, så den fasen har de största hoppen slag för slag */
+ let bd=0,bs=-1;for(let d=0;d<4;d++){let s=0;for(let k=d+4;k<nBeat;k+=4){const x=be[k]-be[k-1];s+=x*x}if(s>bs){bs=s;bd=d}}
+ const beat0=b0+bd*P,bar=4*P,nbar=Math.floor((buf.duration-beat0)/bar);
+ say('Delar in låten i delar…');await vila();
+ const pk=(c,a,b)=>{let m=0;for(let i=Math.max(0,Math.floor(a*fps)),e2=Math.min(F,Math.ceil(b*fps));i<e2;i++)if(on[c][i]>m)m=on[c][i];return m};
+ const bars=[];
+ for(let b=0;b<nbar;b++){const t0=beat0+b*bar,a=Math.floor(t0*fps),e2=Math.min(F,Math.floor((t0+bar)*fps)),fe=[0,0,0,0];
+  for(let c=0;c<4;c++){let s=0;for(let i=a;i<e2;i++)s+=env[c][i];fe[c]=s/Math.max(1,e2-a)}
+  let kon=0,koff=0;for(let j=0;j<4;j++){const tb=t0+j*P;kon+=pk(0,tb-.03,tb+.045);koff+=(pk(0,tb+P/2-.03,tb+P/2+.045)+pk(0,tb+P/4-.03,tb+P/4+.045))/2}
+  bars.push({low:fe[0],lm:fe[1],mid:fe[2],hi:fe[3],en:fe[0]+fe[1]+fe[2]+fe[3],kick:(kon-koff)/4})}
+ const qn=(v,p)=>{const a=[...v].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.max(0,Math.floor(p*(a.length-1))))]};
+ for(const k of['en','low','lm','mid','hi','kick']){const v=bars.map(x=>x[k]),lo=k==='kick'?0:qn(v,.08),hi=qn(v,.95);bars.forEach(x=>x['n'+k]=Math.max(0,Math.min(1,(x[k]-lo)/((hi-lo)||1))))}
+ bars.forEach(x=>x.k=x.nkick>.35&&x.nlow>.2?1:0);
+ const fv=x=>[x.nen,x.k*1.5,x.nlow,x.nhi*.7,x.nmid*.7],avg=(a,b)=>{const m=[0,0,0,0,0];for(let i=a;i<b;i++){const f=fv(bars[i]);for(let j=0;j<5;j++)m[j]+=f[j]/(b-a)}return m};
+ const nv=new Array(nbar).fill(0);
+ for(let b=2;b<nbar-1;b++){const m1=avg(Math.max(0,b-4),b),m2=avg(b,Math.min(nbar,b+4));let d=0;for(let j=0;j<5;j++)d+=(m1[j]-m2[j])**2;nv[b]=Math.sqrt(d)*(b%8===0?1.15:b%4===0?1:b%2===0?.6:.35)}
+ const cand=nv.map((v,b)=>[v,b]).filter(([v])=>v>.3).sort((p,q)=>q[0]-p[0]),cut=[];
+ for(const[v,b]of cand)if(cut.every(c=>Math.abs(c-b)>=(v>1.2?4:8))&&b>=4&&b<=nbar-4)cut.push(b);
+ const edges=[0,...cut.sort((a,b)=>a-b),nbar];
+ const stat=(a,b)=>{let E=0,K=0,H=0;for(let i=a;i<b;i++){E+=bars[i].nen;K+=bars[i].k;H+=bars[i].nhi}const l=Math.max(1,b-a);return{a,b,E:E/l,K:K/l,H:H/l}};
+ let secs=[];for(let i=0;i+1<edges.length;i++)if(edges[i+1]>edges[i])secs.push(stat(edges[i],edges[i+1]));
+ /* tyst del före en del med kick = uppbyggnad (de sista 8 takterna om delen är lång) */
+ const out=[];secs.forEach((x,i)=>{const nx=secs[i+1];if(x.K<.35&&nx&&nx.K>=.5&&i>0){const len=x.b-x.a;if(len>12){out.push(stat(x.a,x.b-8));const y=stat(x.b-8,x.b);y.typ='bygg';out.push(y)}else{x.typ='bygg';out.push(x)}}else out.push(x)});
+ secs=out;const kick=secs.filter(x=>x.K>=.5).map(x=>x.E),eHi=kick.length?qn(kick,.6):1,last=secs.length-1;
+ secs.forEach((x,i)=>{if(x.typ)return;const pv=secs[i-1];
+  if(x.K<.35)x.typ=i===0?'intro':i===last?'outro':x.E>.45?'avbrott':'lugn';
+  else{const jump=pv?x.E-pv.E:0;
+   if(pv&&(pv.K<.35||jump>.25)&&x.E>=eHi-.05)x.typ='drop';
+   else if(i===last&&x.E<.5)x.typ='outro';
+   else x.typ=x.E>=.62?'t4':x.E>=.4?'t3':'t2'}});
+ if(!secs.some(x=>x.typ==='drop')){let m=null;for(const x of secs)if(x.K>=.5&&(!m||x.E>m.E))m=x;if(m&&m.E>=.55)m.typ='drop'}
+  return{bpm:fb,beat0,dur:buf.duration,nbar,secs:secs.map(x=>({a:x.a,b:x.b,typ:x.typ,E:Math.round(x.E*100)/100,K:Math.round(x.K*100)/100}))}}
+
+function lagShow(A,fil){
+ const s=demoShm(),R=s.room,{L}=R;s.cues=[];
+ s.bpm=Math.round(A.bpm*1000)/1000;s.beat0=Math.round(A.beat0*1000)/1000;s.dur=Math.ceil(A.dur);s.song=fil;
+ const P=60/A.bpm,bar=4*P,r3=v=>Math.round(v*1000)/1000,br=k=>r3(A.beat0+k*bar);
+ const x0=-L/2+R.stageD,zone=f=>Math.max(0,Math.min(3,Math.floor((f.x-x0)/(L-R.stageD)*4)));
+ const snap=fn=>{const o={};for(const f of s.fixtures){if(f.type==='truss')continue;const v={pan:f.pan,tilt:f.tilt,color:f.color,int:0,angle:f.angle,pat:f.pat};fn(f,v);o[f.id]=v}return o};
+ const cue=(t,name,fade,eff,fn,eff2)=>s.cues.push({id:uid(),t:Math.max(0,r3(t)),name,fade,eff:Object.assign({type:'none',target:'alla',speed:1},eff),eff2:Object.assign({type:'none',target:'alla',speed:1},eff2),states:snap(fn)});
+ const E=(type,target,speed)=>({type,target,speed}),ORD=E('ord','cube',1),NO={};
+ const T_=f=>f.type==='tube',DJ=f=>f.name.startsWith('Bakom DJ'),FAN=f=>f.name.startsWith('Från DJ'),SL=f=>f.name.startsWith('Slinga'),
+  BG=f=>f.name.startsWith('Båge'),RN=f=>f.name.startsWith('Rakt ner'),TU=T_,CU=f=>f.type==='cube',ALL=()=>true;
+ const st=(...p)=>(f,v)=>{for(const[sel,col,i]of p)if(sel(f)){v.int=i;v.color=col;v.pat=0}};
+ const WHITE='#ffffff',ICE='#a8d8ff',RED='#ff1020',DRED='#a0000a';
+ const zz=(a,b,ci)=>(f,v)=>{v.pat=0;if(T_(f)&&!BG(f)){v.int=ci;v.color=zone(f)%2?a:b}};
+ const ALLW=st([ALL,WHITE,1]),BLACK=()=>{};
+ const SOFT=E('kickm','tube',1),K=E('kick','tube',1),KA=E('kick','alla',1),SLOW=E('puls','tube',.25);
+ const S=A.secs,nD=S.filter(x=>x.typ==='drop').length;let dI=0,lI=0,aI=0;
+ cue(0,'Mörker',0,NO,BLACK);
+ S.forEach((x,i)=>{const nx=S[i+1],len=x.b-x.a,ph=[];for(let b=x.a;b<x.b;b+=8)ph.push(b);const at=(b,...a)=>cue(br(b),...a);
+  if(x.typ==='intro'||x.typ==='lugn'||(x.typ==='outro'&&x.K<.35)){
+   const c=lI++%2?DRED:ICE,nm=x.typ==='intro'?'Intro':x.typ==='outro'?'Outro':'Lugnt';
+   ph.forEach((b,v)=>{const ex=v%3===1?[[FAN,c,.25]]:v%3===2?[[SL,WHITE,.2]]:[];
+    at(b,'T1 · '+nm+(v?'':' · DJ-väggen andas'),v?bar:2*bar,SLOW,st([DJ,WHITE,.3],[RN,c,.15],...ex),v===1?ORD:NO)})}
+  else if(x.typ==='avbrott'){const c=aI++%2?DRED:ICE;
+   ph.forEach((b,v)=>{const ex=v%3===1?[[BG,c,.25]]:v%3===2?[[CU,c,.3]]:[];
+    at(b,'T2 · avbrott'+(v?'':' · melodin i solfjädern'),v?bar:bar/2,E('vag','tube',.5),st([FAN,c,.45],[DJ,c,.3],[SL,WHITE,.2],...ex),v===1?ORD:E('puls','tube',.5))})}
+  else if(x.typ==='bygg'){
+   const lv=[[E('puls','tube',.5),st([DJ,ICE,.45],[FAN,ICE,.45],[RN,ICE,.25],[SL,ICE,.25])],[E('puls','tube',1),st([DJ,ICE,.55],[FAN,ICE,.55],[RN,ICE,.3],[SL,ICE,.35],[BG,ICE,.25])],
+    [E('puls','tube',2),st([DJ,WHITE,.65],[FAN,WHITE,.65],[RN,WHITE,.4],[SL,ICE,.45],[BG,ICE,.35],[CU,WHITE,.3])],[E('puls','tube',4),st([TU,WHITE,.8],[BG,WHITE,.45],[CU,WHITE,.5])]];
+   let pb=-1;for(let q=0;q<4;q++){const b=x.a+Math.floor(len*q/4);if(b===pb||(q&&b>=x.b-1))continue;pb=b;at(b,'Uppbyggnad '+(q+1)+'/4'+(q===3?' · kuberna blixtrar':''),q?bar:2*bar,lv[q][0],lv[q][1],q===3?E('strobe','cube',1):NO)}
+   if(len>=2)at(x.b-1,'Strobe',0,E('strobe','alla',2),st([ALL,WHITE,1],[BG,WHITE,.5]))}
+  else if(x.typ==='t2'){
+   ph.forEach((b,v)=>{const ex=v%3===1?[[FAN,DRED,.35]]:v%3===2?[[FAN,DRED,.4],[SL,DRED,.3]]:[];
+    at(b,'T2 · mörkt, kicken andas',v?.5:bar,SOFT,st([DJ,DRED,.55],[RN,DRED,.3],...ex),v%3===2?E('vag','tube',.5):NO)})}
+  else if(x.typ==='t3'){
+   ph.forEach((b,v)=>{const m=v%4,base=[[DJ,WHITE,.8],[RN,WHITE,.8],[FAN,ICE,m?.6:.4],[CU,ICE,.2]];
+    if(m===0)at(b,'T3 · groove, kicken slår',0,K,st(...base));
+    else if(m===1)at(b,'Synten lyfter · solfjädern',2*bar,K,st(...base),E('vag','tube',.5));
+    else if(m===2)at(b,'EXXET',0,K,st(...base),ORD);
+    else at(b,'Hi-hats · slingorna',0,K,st(...base,[SL,ICE,.35]),E('gnist','tube',1))})}
+  else if(x.typ==='t4'){
+   ph.forEach((b,v)=>{const m=v%4;
+    if(m===0)at(b,'T4 · hela rummet',0,KA,st([TU,WHITE,.7],[BG,WHITE,.4],[CU,WHITE,.5]),E('vag','tube',2));
+    else if(m===1)at(b,'Isblå jakt + EXXET',0,E('chase','tube',2),st([DJ,ICE,1],[FAN,ICE,1],[SL,ICE,1],[RN,ICE,1]),ORD);
+    else if(m===2)at(b,'Vitt/isblått växlar',0,E('alt','tube',1),zz(WHITE,ICE,.8),K);
+    else at(b,'Gnistregn',0,E('gnist','tube',2),st([DJ,WHITE,1],[RN,ICE,1],[SL,ICE,1],[FAN,ICE,.8],[CU,WHITE,.5]))})}
+  else if(x.typ==='drop'){const n=++dI,pal=n===nD?'allt':n%2?'rod':'is';
+   const V={rod:[['Rött på kicken',KA,zz(RED,RED,.9),E('vag','tube',2)],['Rött/vitt växlar + EXXET',E('alt','tube',1),zz(WHITE,RED,.8),ORD],
+     ['Röd jakt',E('chase','tube',4),st([DJ,RED,.9],[SL,RED,.9],[RN,RED,.9],[FAN,RED,.9]),K],['Rött, solfjädern vit',KA,(f,v)=>{zz(RED,RED,.9)(f,v);if(FAN(f)){v.int=1;v.color=WHITE}},E('vag','tube',2)]],
+    is:[['Isblått/vitt på kicken',KA,zz(WHITE,ICE,.85),E('vag','tube',2)],['Isblå jakt + EXXET',E('chase','tube',2),st([DJ,ICE,1],[FAN,ICE,1],[SL,ICE,1],[RN,ICE,1]),ORD],
+     ['Vitt/isblått växlar',E('alt','tube',1),zz(WHITE,ICE,.85),K],['Gnistregn',E('gnist','tube',2),st([DJ,WHITE,1],[RN,ICE,1],[SL,ICE,1],[FAN,ICE,.8],[CU,WHITE,.5]),ORD]],
+    allt:[['Rött/vitt, bågarna fullt, klappen i kuberna',KA,(f,v)=>{zz(RED,WHITE,1)(f,v);if(BG(f)){v.int=1;v.color=RED}if(CU(f)){v.int=1;v.color=WHITE}},E('klapp','cube',1)],
+     ['Toppen · vit våg',E('vag','tube',4),st([TU,WHITE,1],[CU,WHITE,1]),E('klapp','cube',1)],
+     ['Rött/isblått, bågarna isblå',E('alt','tube',1),(f,v)=>{zz(RED,ICE,1)(f,v);if(BG(f)){v.int=1;v.color=ICE}if(CU(f)){v.int=1;v.color=WHITE}},E('klapp','cube',1)],
+     ['EXXET · allt',KA,(f,v)=>{zz(RED,WHITE,1)(f,v);if(BG(f)){v.int=1;v.color=RED}},ORD]]}[pal];
+   const bg=pal==='allt'?.4:.4;
+   at(x.a,'DROP '+n+' · en vit blixt',0,E('strobe','alla',4),st([ALL,WHITE,1],[BG,WHITE,pal==='allt'?1:bg]));
+   ph.forEach((b,v)=>{const[nm,e,fn,e2]=V[v%4];cue(v?br(b):br(b)+P,(v?'':'DROP '+n+' · ')+nm,0,e,fn,e2)})}
+  else if(x.typ==='outro'){
+   ph.forEach((b,v)=>{if(v===0)at(b,'T3 · outro',bar,K,st([DJ,WHITE,.75],[FAN,ICE,.5],[SL,ICE,.4],[RN,ICE,.35],[CU,ICE,.3]),E('vag','tube',.5));
+    else if(v===1)at(b,'T2 · outro, kicken andas',bar,SOFT,st([DJ,WHITE,.6],[RN,ICE,.3],[FAN,ICE,.3]),ORD);
+    else at(b,'T1 · outro tonar ner',2*bar,SLOW,st([DJ,WHITE,.35],[RN,ICE,.12]))})}
+  /* skiljetecken mellan delarna */
+  if(nx&&nx.typ==='drop')cue(br(x.b)-P,'Mörker (andas in)',0,NO,BLACK);
+  else if(nx&&len>=8&&['drop','t3','t4'].includes(x.typ)&&nx.typ!==x.typ)at(x.b-1,'Fill (turnaround)',0,E('chase','tube',4),st([SL,WHITE,.6],[DJ,WHITE,.5]))});
+ const end=S.length?br(S[S.length-1].b):s.dur;if(end<s.dur-1.5)cue(end,'Slut · EXXET',.8,ORD,BLACK);
+ cue(Math.max(0,s.dur-.6),'Slut',.6,NO,BLACK);
+ s.cues=s.cues.filter(c=>c.t<s.dur).sort((a,b)=>a.t-b.t);
+ return s}
+window.EXXET={analyseraLat,lagShow};
+let show;try{const j=localStorage.getItem(LSK());show=j?clean(JSON.parse(j)):demo()}catch(e){show=demo()}
+
+/* ---------- 3D ---------- */
+const view=$('#view');
+const R3=new THREE.WebGLRenderer({antialias:true});
+R3.setPixelRatio(Math.min(2,Math.max(1.5,devicePixelRatio)));R3.outputEncoding=THREE.sRGBEncoding;R3.xr.enabled=true;
+view.prepend(R3.domElement);
+const scene=new THREE.Scene(),BG=new THREE.Color('#04050a'),FOG=new THREE.Fog('#04050a',45,170);scene.background=BG;scene.fog=FOG;
+const cam=new THREE.PerspectiveCamera(55,1,.05,500);cam.position.set(9,5,5);
+const orbit=new THREE.OrbitControls(cam,R3.domElement);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.maxPolarAngle=Math.PI*.5;orbit.target.set(-3,1.4,0);
+const tc=new THREE.TransformControls(cam,R3.domElement);tc.setSize(.8);scene.add(tc);
+const hemi=new THREE.HemisphereLight('#fff1dc','#2a1c12',.25);scene.add(hemi);
+const fill=new THREE.AmbientLight('#ffffff',0);scene.add(fill);
+/* the LED light falling on walls, floor and ceiling: a few soft point lights that take the colour of the fixtures around them */
+const spill=[];for(let i=0;i<8;i++){const p=new THREE.PointLight('#ffffff',0,11,2);scene.add(p);spill.push({p,r:0,g:0,b:0})}
+function placeSpill(){const{L,W,H}=show.room;spill.forEach((s,i)=>s.p.position.set(-L/2+L*((i>>1)+.5)/4,H-1.4,(i%2?.25:-.25)*W))}
+let comp=null;try{if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.GammaCorrectionShader){let rt;const hf=R3.capabilities.isWebGL2&&(R3.extensions.has('EXT_color_buffer_float')||R3.extensions.has('EXT_color_buffer_half_float'));if(R3.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){/* half-float keeps the dark tones smooth; plain 8-bit only where the GPU can't */rt=new THREE.WebGLMultisampleRenderTarget(4,4,{format:THREE.RGBAFormat,type:hf?THREE.HalfFloatType:THREE.UnsignedByteType});rt.samples=4}comp=new THREE.EffectComposer(R3,rt);comp.addPass(new THREE.RenderPass(scene,cam));const bp=new THREE.UnrealBloomPass(new THREE.Vector2(512,512),.85,.3,.8);/* the glow's own buffers too, or its soft falloff turns into blocky steps in the dark */if(hf)[bp.renderTargetBright,...bp.renderTargetsHorizontal,...bp.renderTargetsVertical].forEach(t=>t.texture.type=THREE.HalfFloatType);comp.addPass(bp);comp.addPass(new THREE.ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;float rn(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}void main(){vec4 c=LinearTosRGB(texture2D(tDiffuse,vUv));c.rgb+=(rn(gl_FragCoord.xy)+rn(gl_FragCoord.yx+.37)-1.)/255.;gl_FragColor=c;}'}))}}catch(e){comp=null}
+const roomG=new THREE.Group(),fixG=new THREE.Group(),poolG=new THREE.Group();scene.add(roomG,fixG,poolG);
+
+const bh=new THREE.BoxHelper(undefined,0xff5c8a);bh.visible=false;scene.add(bh);
+/* utsikten: Ölandsbron i natt över Kalmarsund (byggd och renderad i Blender, blender/olandsbron.py); den speglas också svagt i glas, bardisk och metall */
+let ENV=null;new THREE.TextureLoader().load('tex/olandsbron_natt.jpg',t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.encoding=THREE.sRGBEncoding;
+ BG.__tex=t;if(!R3.xr.isPresenting)scene.background=t;
+ const pm=new THREE.PMREMGenerator(R3);ENV=pm.fromEquirectangular(t).texture;pm.dispose();
+ for(const[k,i]of[['glass',1],['bartop',.8],['gold',.9],['chrome',.9],['floor',.2]])if(M[k]){M[k].envMap=ENV;M[k].envMapIntensity=i;M[k].needsUpdate=true}});
+const floorTex=(()=>{const c=document.createElement('canvas');c.width=512;c.height=1024;const x=c.getContext('2d');let sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let row=0;row<8;row++){let y=-r()*400;while(y<1024){const h=300+r()*500,l=26+r()*12;x.fillStyle=`hsl(${22+r()*6},${38+r()*12}%,${l*.55}%)`;x.fillRect(row*64,y,64,h);
+  for(let k=0;k<18;k++){x.strokeStyle=`rgba(0,0,0,${.05+r()*.08})`;x.lineWidth=1+r()*2;const gx=row*64+4+r()*56;x.beginPath();x.moveTo(gx,y);x.bezierCurveTo(gx+r()*6-3,y+h*.3,gx+r()*6-3,y+h*.7,gx+r()*4-2,y+h);x.stroke()}
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(row*64,y,64,2);y+=h}x.fillStyle='rgba(0,0,0,.6)';x.fillRect(row*64,0,2,1024)}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=16;return t})();
+const M={floor:new THREE.MeshStandardMaterial({color:'#ffffff',map:floorTex,roughness:.38,metalness:.05}),
+ white:new THREE.MeshStandardMaterial({color:'#8a8781',roughness:.9,side:THREE.DoubleSide}),
+ wood:new THREE.MeshStandardMaterial({color:'#5a3820',roughness:.7}),
+ curtain:new THREE.MeshStandardMaterial({color:'#8a0b14',roughness:.85,side:THREE.DoubleSide}),
+ duct:new THREE.MeshStandardMaterial({color:'#e8e8e8',roughness:.6}),
+ pend:new THREE.MeshStandardMaterial({color:'#f0f0f0',roughness:.5,emissive:'#ffd8a0',emissiveIntensity:.3}),
+ cloth:new THREE.MeshStandardMaterial({color:'#efefef',roughness:.85}),
+ chair:new THREE.MeshStandardMaterial({color:'#16161b',roughness:.6}),
+ door:new THREE.MeshStandardMaterial({color:'#34343c',roughness:.6}),
+ sign:new THREE.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='#1d8f4e';x.fillRect(0,0,256,96);x.fillStyle='#fff';x.font='600 54px "Inter Tight",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('Entré',128,50);return new THREE.CanvasTexture(c)})()}),
+ glass:new THREE.MeshStandardMaterial({color:'#9cc3e6',transparent:true,opacity:.09,roughness:.05,metalness:.7,side:THREE.DoubleSide,depthWrite:false}),
+ frame:new THREE.MeshStandardMaterial({color:'#30343b',roughness:.5,metalness:.6}),
+ wall:new THREE.MeshStandardMaterial({color:'#26252c',roughness:.9,side:THREE.DoubleSide}),
+ stage:new THREE.MeshStandardMaterial({color:'#121216',roughness:.7}),
+ truss:new THREE.MeshStandardMaterial({color:'#9a9aa8',roughness:.4,metalness:.8,wireframe:true}),
+ body:new THREE.MeshStandardMaterial({color:'#1d1d24',roughness:.5,metalness:.5}),
+ leather:new THREE.MeshStandardMaterial({color:'#0b0b0d',roughness:.3,metalness:.15}),
+ barbody:new THREE.MeshStandardMaterial({color:'#111115',roughness:.45,metalness:.3}),
+ bartop:new THREE.MeshStandardMaterial({color:'#1c1c22',roughness:.12,metalness:.35}),
+ gold:new THREE.MeshStandardMaterial({color:'#c9a24a',roughness:.28,metalness:1}),
+ chrome:new THREE.MeshStandardMaterial({color:'#b8bcc4',roughness:.2,metalness:1}),
+ velvet:new THREE.MeshStandardMaterial({color:'#6e0010',roughness:.8}),
+ warm:new THREE.MeshBasicMaterial({color:'#ffc777'}),
+ bottle:new THREE.MeshStandardMaterial({color:'#7a4a12',roughness:.15,metalness:.1,emissive:'#ff9a30',emissiveIntensity:.35,transparent:true,opacity:.9}),
+ grid:new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.05})};
+/* Riktiga material från Poly Haven (CC0): mörkt plankgolv och målad puts, med struktur och glans */
+const REFL={uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null},tRough:{value:null},rRep:{value:new THREE.Vector2(12,6)}},
+ vertexShader:'uniform mat4 textureMatrix;varying vec4 vUv;varying vec2 vUv2;void main(){vUv=textureMatrix*vec4(position,1.);vUv2=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 color;uniform sampler2D tDiffuse;uniform sampler2D tRough;uniform vec2 rRep;varying vec4 vUv;varying vec2 vUv2;'
+  +'void main(){vec2 uv=vUv.xy/vUv.w;vec3 b=vec3(0.);float w=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float k=1./(1.+float(i*i+j*j));b+=texture2D(tDiffuse,uv+vec2(float(i),float(j))*.0045).rgb*k;w+=k;}'
+  +'vec3 c=max(b/w-vec3(.1),vec3(0.))*1.5;float ro=texture2D(tRough,vUv2*rRep).r;gl_FragColor=vec4(c*color*(1.1-ro),1.);}'};
+let floorRef=null;
+const PHF=[],PHW=[];(()=>{const tl=new THREE.TextureLoader(),ld=(f,arr,srgb)=>{const t=tl.load('tex/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(srgb)t.encoding=THREE.sRGBEncoding;arr.push(t);return t};
+ Object.assign(M.floor,{map:ld('dark_wooden_planks_diff_1k.jpg',PHF,1),roughnessMap:ld('dark_wooden_planks_rough_1k.jpg',PHF),normalMap:ld('dark_wooden_planks_nor_gl_1k.jpg',PHF),roughness:.8});
+ M.floor.normalScale.set(.7,.7);M.floor.needsUpdate=true;
+ Object.assign(M.white,{map:ld('painted_plaster_wall_diff_1k.jpg',PHW,1),roughnessMap:ld('painted_plaster_wall_rough_1k.jpg',PHW),normalMap:ld('painted_plaster_wall_nor_gl_1k.jpg',PHW),roughness:1});
+ M.white.normalScale.set(.6,.6);M.white.needsUpdate=true})();
+function buildRoom(){placeSpill();
+ roomG.traverse(o=>{if(o.geometry)o.geometry.dispose()});roomG.clear();
+ const{L,W,H,stageD,stageH,stageW,walls,ceil,furn}=show.room;
+ const add=(geo,m,x,y,z,par)=>{const b=new THREE.Mesh(geo,m);b.position.set(x,y,z);(par||roomG).add(b);return b};
+ const inst=(geo,m,pts)=>{if(!pts.length)return;const im=new THREE.InstancedMesh(geo,m,pts.length),m4=new THREE.Matrix4();pts.forEach((p,i)=>im.setMatrixAt(i,m4.makeTranslation(p[0],p[1],p[2])));roomG.add(im)};
+ const fl=add(new THREE.PlaneGeometry(L,W),M.floor,0,0,0);fl.rotation.x=-Math.PI/2;
+ if(THREE.Reflector){if(floorRef)floorRef.getRenderTarget().dispose();const pr=R3.getPixelRatio()*.5;
+  floorRef=new THREE.Reflector(new THREE.PlaneGeometry(L,W),{textureWidth:Math.round(innerWidth*pr),textureHeight:Math.round(innerHeight*pr),color:0x2a2a2a,clipBias:.003,shader:REFL});
+  floorRef.rotation.x=-Math.PI/2;floorRef.position.y=.003;const fm=floorRef.material;fm.transparent=true;fm.blending=THREE.AdditiveBlending;fm.depthWrite=false;
+  fm.uniforms.tRough.value=PHF[1]||null;fm.uniforms.rRep.value.set(L/2,W/2);roomG.add(floorRef)}
+ floorTex.repeat.set(L/1.2,W/4);for(const t of PHF)t.repeat.set(L/2,W/2);for(const t of PHW)t.repeat.set(L/3,H/3);
+ /* local +z of each wall group points into the room; local +x of the back wall points to the audience's left */
+ const sides=[{k:'stage',len:W,x:-L/2,z:0,r:Math.PI/2},{k:'back',len:W,x:L/2,z:0,r:-Math.PI/2},{k:'left',len:L,x:0,z:W/2,r:Math.PI},{k:'right',len:L,x:0,z:-W/2,r:0}];
+ for(const s of sides){const g=new THREE.Group();g.position.set(s.x,0,s.z);g.rotation.y=s.r;roomG.add(g);const ty=walls[s.k];
+  if(ty==='glass'){const gh=Math.max(.5,H-1.3),gy=.85+gh/2;add(new THREE.PlaneGeometry(s.len,gh),M.glass,0,gy,0,g);
+   add(new THREE.BoxGeometry(s.len,.85,.3),M.wood,0,.425,-.1,g);add(new THREE.BoxGeometry(s.len,.45,.3),M.wood,0,H-.225,-.1,g);
+   const n=Math.max(1,Math.round(s.len/1.3));for(let i=0;i<=n;i++)add(new THREE.BoxGeometry(.08,gh,.12),M.frame,-s.len/2+i*s.len/n,gy,0,g)}
+  else{add(new THREE.BoxGeometry(s.len,H,.25),M.white,0,H/2,-.125,g);
+   if(ty==='curtain'){const cw=Math.min(stageW||s.len,s.len),cg=new THREE.PlaneGeometry(cw,H-.1,Math.max(8,Math.round(cw*10)),1),pa=cg.attributes.position;
+    for(let i=0;i<pa.count;i++)pa.setZ(i,.07*Math.sin(pa.getX(i)*Math.PI*2/.32));cg.computeVertexNormals();add(cg,M.curtain,0,(H-.1)/2,.15,g)}}
+  if(s.k==='back'){const dx=s.len/2-2;add(new THREE.BoxGeometry(1.8,2.3,.06),M.door,dx,1.15,.03,g);add(new THREE.PlaneGeometry(.9,.34),M.sign,dx,2.62,.04,g)}}
+ if(ceil==='glas'){const rf=add(new THREE.PlaneGeometry(L,W),M.glass,0,H,0);rf.rotation.x=Math.PI/2;
+  const nb=Math.max(1,Math.round(L/2));for(let i=0;i<=nb;i++)add(new THREE.BoxGeometry(.12,.3,W),M.frame,-L/2+i*L/nb,H-.15,0)}
+ else{const rf=add(new THREE.PlaneGeometry(L,W),M.white,0,H,0);rf.rotation.x=Math.PI/2;
+  for(const z of[-W*.33,-W*.11,W*.11,W*.33]){const d=add(new THREE.CylinderGeometry(.28,.28,L-.4,16),M.duct,0,H-.4,z);d.rotation.z=Math.PI/2}
+  const pp=[];for(let x=-L/2+2;x<L/2-1;x+=2.6)for(const z of[-W*.42,-W*.22,0,W*.22,W*.42])pp.push([x,H-1,z]);inst(new THREE.CylinderGeometry(.13,.13,.4,16),M.pend,pp);
+  const sx=-L/2+stageD+1;for(const z of[-W*.45,-W*.28,W*.28,W*.45])add(new THREE.BoxGeometry(.4,.6,.4),M.body,sx,H-.9,z)}
+ if(stageD>0&&stageH>0)add(new THREE.BoxGeometry(stageD,stageH,Math.min(stageW,W)),M.stage,-L/2+stageD/2,stageH/2,0);
+ if(stageD>=1.5){const bx=-L/2+stageD*.62;add(new THREE.BoxGeometry(.8,1.05,2.2),M.body,bx,stageH+.525,0);add(new THREE.BoxGeometry(.6,.05,1.9),M.door,bx-.05,stageH+1.075,0)}
+ const x0=-L/2+stageD+2.5,x1=L/2-2.5;
+ /* round bar in the middle of the room: ring counter, glossy black top, warm LED under the lip, lit bottle tower, stools */
+ if(show.room.bar){const bx=(-L/2+stageD+L/2)/2+1,g=new THREE.Group();g.position.set(bx,0,0);roomG.add(g);
+  const ring=(ro,ri,d)=>{const sh=new THREE.Shape();sh.absarc(0,0,ro,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,ri,0,Math.PI*2,true);sh.holes.push(h);
+   const geo=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:64});geo.rotateX(-Math.PI/2);return geo};
+  /* small and simple: ring counter about 2.6 m across, a low back counter with a few bottles in the middle, no stools */
+  add(ring(1.3,.85,1.05),M.barbody,0,0,0,g);add(ring(1.4,.78,.05),M.bartop,0,1.05,0,g);
+  {const t=add(new THREE.TorusGeometry(1.36,.01,8,96),M.warm,0,1.02,0,g);t.rotation.x=Math.PI/2}
+  add(new THREE.CylinderGeometry(.32,.32,.9,32),M.barbody,0,.45,0,g);add(new THREE.CylinderGeometry(.36,.36,.03,32),M.bartop,0,.91,0,g);
+  const bt=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;bt.push([bx+Math.cos(a)*.24,1.07,Math.sin(a)*.24])}inst(new THREE.CylinderGeometry(.04,.045,.3,10),M.bottle,bt);
+  {const pl=new THREE.PointLight('#ffb468',.4,3,2);pl.position.set(0,1.7,0);g.add(pl)}}
+ /* VIP sections along the windows: raised dark platform with a warm LED edge, black leather U-sofa, low table, gold posts with velvet rope */
+ const nv=show.room.vip;if(nv>0){const sg=walls.left==='glass'||walls.right!=='glass'?1:-1,vx0=-L/2+stageD+3,span=L/2-3.5-vx0;
+  for(let i=0;i<nv;i++){const g=new THREE.Group();g.position.set(vx0+(i+.5)*span/nv,0,sg*W/2);g.rotation.y=sg>0?Math.PI:0;roomG.add(g);
+   add(new THREE.BoxGeometry(4.3,.14,2.9),M.stage,0,.07,1.75,g);add(new THREE.BoxGeometry(4.3,.02,.025),M.warm,0,.15,3.2,g);
+   for(const sx of[-2.15,2.15])add(new THREE.BoxGeometry(.025,.02,2.9),M.warm,sx,.15,1.75,g);
+   const y0=.14;add(new THREE.BoxGeometry(3.5,.42,.85),M.leather,0,y0+.21,.95,g);add(new THREE.BoxGeometry(3.5,.55,.24),M.leather,0,y0+.6,.58,g);
+   for(const sd of[-1,1]){add(new THREE.BoxGeometry(.85,.42,1.75),M.leather,sd*1.33,y0+.21,2.2,g);add(new THREE.BoxGeometry(.24,.55,1.75),M.leather,sd*1.87,y0+.6,2.2,g);
+    for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.012,.01,.5),M.bartop,sd*1.33,y0+.425,1.75+k*.55,g)}
+   for(let k=0;k<6;k++)add(new THREE.BoxGeometry(.012,.01,.7),M.bartop,-1.45+k*.58,y0+.425,.95,g);
+   {const pl=new THREE.PointLight('#ffb070',.75,4.2,2);pl.position.set(0,1.5,1.9);g.add(pl)}
+   add(new THREE.BoxGeometry(3.5,.014,.014),M.warm,0,y0+.03,1.39,g);for(const sd of[-1,1])add(new THREE.BoxGeometry(.014,.014,1.75),M.warm,sd*.9,y0+.03,2.2,g);
+   add(new THREE.CylinderGeometry(.55,.5,.4,40),M.leather,0,y0+.2,2.1,g);const tr=add(new THREE.TorusGeometry(.55,.015,8,64),M.gold,0,y0+.4,2.1,g);tr.rotation.x=Math.PI/2;
+   add(new THREE.CylinderGeometry(.09,.07,.22,20),M.chrome,.15,y0+.51,2.05,g);add(new THREE.SphereGeometry(.035,12,8),M.warm,-.2,y0+.44,2.15,g);
+   const posts=[-2,-.85,.85,2];for(const px of posts){add(new THREE.CylinderGeometry(.028,.04,.95,12),M.gold,px,y0+.475,3.35,g);add(new THREE.SphereGeometry(.05,12,8),M.gold,px,y0+.97,3.35,g)}
+   for(const[a,b]of[[-2,-.85],[.85,2]]){const pts=[];for(let k=0;k<=12;k++){const t=k/12;pts.push(new THREE.Vector3(a+(b-a)*t,y0+.88-.16*(1-(2*t-1)**2),3.35))}
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.022,8,false),M.velvet,0,0,0,g)}}}
+ if(furn==='langbord'&&x1-x0>2){const len=x1-x0,zs=[W/2-1.6,W/2-4.3,0,-W/2+4.3,-W/2+1.6].filter(z=>Math.abs(z)<W/2-.6),ch=[];
+  for(const z of zs){add(new THREE.BoxGeometry(len,.75,1),M.cloth,(x0+x1)/2,.375,z);const n=Math.floor(len/.62);for(let i=0;i<n;i++)for(const sd of[-.78,.78])ch.push([x0+.31+i*.62,.45,z+sd])}
+  inst(new THREE.BoxGeometry(.45,.9,.45),M.chair,ch)}
+ else if(furn==='rundbord'){const tp=[];for(let x=x0;x<=x1;x+=3)for(let z=-W/2+2.2;z<=W/2-2.2;z+=3)tp.push([x,.375,z]);inst(new THREE.CylinderGeometry(.9,.9,.75,24),M.cloth,tp)}}
+
+const DOWN=new THREE.Vector3(0,-1,0);
+const coneG=new THREE.ConeGeometry(1,1,36,1,true);coneG.translate(0,-.5,0);
+const poolGeo=new THREE.CircleGeometry(1,40);
+const poolTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.6,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const VS='varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}';
+const FS='uniform vec3 c;uniform float k;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float e=abs(dot(normalize(vN),normalize(vV)));float a=k*pow(vUv.y,1.4)*(.15+.85*e*e);gl_FragColor=vec4(c,a);}';
+const beamMat=()=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color()},k:{value:0}},vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+/* LED tubes and LED cubes: emissive, pixel patterns in shaders, glow comes from the bloom pass */
+const NOISE='float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}vec3 hsv(float x){return clamp(abs(mod(x*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}';
+const KV='varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+const KU='uniform vec3 c;uniform float k;uniform float tm;uniform float ph;uniform float pat;uniform sampler2D at;uniform float li;uniform float lf;varying vec2 vUv;varying vec3 vN;';
+const TF=KU+NOISE+'void main(){float u=vUv.x,a=1.;vec3 col=c;'
+ +'if(pat<.5)a=1.;else if(pat<1.5)a=.08+pow(fract(u*1.5-tm*.6+ph),5.)*1.2;else if(pat<2.5)a=h(vec2(floor(u*60.),floor(tm*14.+ph*9.)))>.8?1.:.05;'
+ +'else if(pat<3.5)a=.15+.85*(.5+.5*sin(tm*3.14+ph*6.28));else col=hsv(fract(u*.8+tm*.15+ph));'
+ +'gl_FragColor=vec4(min(vec3(.012)+col*k*a*2.2,vec3(1.)),1.);}';
+const CF=KU+NOISE+'void main(){vec2 p=vUv;float fo=dot(vN,vec3(1.3,2.1,3.7));float a=1.;vec3 col=c;'
+ +'float e=min(min(p.x,1.-p.x),min(p.y,1.-p.y));if(e<.035){gl_FragColor=vec4(.03,.03,.035,1.);return;}'
+ +'if(pat<.5)a=.85+.15*n2(p*3.+fo);'
+ +'else if(pat<1.5){float v=sin(p.x*9.+sin(p.y*7.+tm*1.7+fo)*2.5+tm*.8+fo);a=smoothstep(-.1,.6,v);col=mix(c,vec3(1.),.15);}'
+ +'else if(pat<2.5)a=step(.5,fract(p.y*5.-tm*1.5+fo*.3));'
+ +'else if(pat<3.5){float f=n2(vec2(p.x*5.,p.y*4.-tm*2.5)+fo)*(1.2-p.y);a=smoothstep(.25,.8,f);col=mix(vec3(1.,.15,0.),vec3(1.,.85,.2),f);}'
+ +'else col=hsv(fract(p.x*.5+p.y*.3+tm*.12+fo*.1));'
+ +'vec3 o=vec3(.015)+col*k*a*.9;'
+ +'if(lf>.01&&li>-.5){float m=texture2D(at,vec2((li+.08+p.x*.84)/'+LET.length+'.,.08+p.y*.84)).r;o=mix(o*(1.-.92*lf),mix(c,vec3(1.),.55),m*lf);}'
+ +'gl_FragColor=vec4(min(o,vec3(1.)),1.);}';
+/* Kubtyper att jämföra: trådkub = ram av LED-neon + en neonbokstav inuti; akrylkub = opal akryl, LED-slinga i rader, bokstäver på en 8×8-pixelpanel */
+const LETUV='vec2((li+.08+q.x*.84)/'+LET.length+'.,.08+q.y*.84)';
+const LF=KU+'void main(){vec2 q=vUv;float m=li>-.5?texture2D(at,'+LETUV+').r:0.;gl_FragColor=vec4(mix(c,vec3(1.),.35)*m*lf*.55,1.);}';
+const AF=KU+NOISE+'void main(){vec2 p=vUv;float fo=dot(vN,vec3(1.3,2.1,3.7));float a=1.;vec3 col=c;'
+ +'float e=min(min(p.x,1.-p.x),min(p.y,1.-p.y));float strip=.6+.4*pow(.5+.5*cos(p.y*25.13),3.);float soft=.7+.3*smoothstep(0.,.3,e);'
+ +'if(pat<.5)a=1.;else if(pat<1.5)a=.3+.7*(.5+.5*sin(p.y*6.+tm*2.+fo));else if(pat<2.5)a=step(.5,fract(p.y*4.-tm*1.5+fo*.3));'
+ +'else if(pat<3.5){float f=n2(vec2(p.x*4.,p.y*3.-tm*2.)+fo)*(1.2-p.y);a=smoothstep(.2,.8,f);col=mix(vec3(1.,.15,0.),vec3(1.,.8,.2),f);}else col=hsv(fract(p.y*.4+tm*.12+fo*.1));'
+ +'vec3 o=vec3(.03,.03,.034)+col*k*a*strip*soft*.85+vec3(.05)*smoothstep(.025,0.,e);'
+ +'if(lf>.01&&li>-.5){vec2 q=(floor(p*8.)+.5)/8.;float m=step(.35,texture2D(at,'+LETUV+').r)*smoothstep(.5,.25,length(fract(p*8.)-.5));o=mix(o*(1.-.85*lf),mix(c,vec3(1.),.35)*.5,m*lf);}'
+ +'gl_FragColor=vec4(min(o,vec3(1.)),1.);}';
+M.proxy=new THREE.MeshBasicMaterial({visible:false});M.cable=new THREE.LineBasicMaterial({color:'#5a5a62'});
+const ATLAS=(()=>{const n=LET.length,c=document.createElement('canvas');c.width=n*96;c.height=96;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);
+ x.fillStyle='#fff';x.font='900 84px "Arial Black","Inter Tight",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<n;i++)x.fillText(LET[i],i*96+48,52);
+ const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t})();
+const kindMat=fr=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color()},k:{value:0},tm:{value:0},ph:{value:0},pat:{value:0},at:{value:ATLAS},li:{value:-1},lf:{value:0}},vertexShader:KV,fragmentShader:fr});
+function hs(str){let h=7;for(const ch of String(str))h=(h*31+ch.charCodeAt(0))%2147483647;return h||1}
+function tubePts(f){const pts=[];let sd=hs(f.id);const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ if(f.form===1){/* loose loops like neon thrown over a line: loops shrink toward the ends where it is hung */
+  const loops=Math.max(2,Math.round(f.len*(1.1+r()*.9))),rad=.17+r()*.13,zr=.12+r()*.2,ph=r()*6.283,n=Math.max(48,loops*14);
+  for(let i=0;i<=n;i++){const t=i/n,w=Math.pow(Math.sin(Math.PI*t),.6),a=t*loops*6.283+ph;
+   pts.push(new THREE.Vector3((t-.5)*f.len+rad*w*Math.cos(a),-f.sag*(1-(2*t-1)**2)-rad*w*(1+Math.sin(a))*.8,zr*w*Math.sin(a*.5+ph)+.12*Math.sin(t*6.283+ph)))}}
+ else if(f.form===2){for(let i=0;i<=20;i++){const t=i/20;pts.push(new THREE.Vector3(.02*Math.sin(t*9+r()),-f.sag*t,.02*Math.cos(t*7)))}}
+ else{const tw=(r()-.5)*.5;for(let i=0;i<=32;i++){const t=i/32;pts.push(new THREE.Vector3((t-.5)*f.len,-f.sag*(1-(2*t-1)**2),tw*Math.sin(Math.PI*t)))}}
+ return pts}
+function buildKind(f,g){const H=show.room.H,cab=[];let mat,mesh,body;
+ if(f.type==='tube'){const pts=tubePts(f),ex=f.form===1?.5:.3;
+  mat=kindMat(TF);mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),pts.length*3,.008,6,false),mat);
+  body=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.3,f.len+ex),f.sag+ex,ex+.2),M.proxy);body.position.y=-f.sag/2;
+  if(f.form===2)cab.push(0,0,0,0,H-f.y,0);else cab.push(-f.len/2,0,0,-f.len/2,H-f.y,0,f.len/2,0,0,f.len/2,H-f.y,0)}
+ else{const sz=f.len;
+  if(KUBSTIL==='trad'){mat=kindMat(TF);mesh=new THREE.Group();const e=.014,hh=sz/2;
+   for(let ax=0;ax<3;ax++)for(const s1 of[-hh,hh])for(const s2 of[-hh,hh]){const m=new THREE.Mesh(new THREE.BoxGeometry(ax===0?sz+e:e,ax===1?sz+e:e,ax===2?sz+e:e),mat);
+    m.position.set(ax===0?0:s1,ax===1?0:(ax===0?s1:s2),ax===2?0:s2);mesh.add(m)}
+   const lm=new THREE.ShaderMaterial({uniforms:mat.uniforms,vertexShader:KV,fragmentShader:LF,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+   const lp=new THREE.Mesh(new THREE.PlaneGeometry(sz*.78,sz*.78),lm);lp.rotation.y=Math.PI/2-f.pan*Math.PI/180;mesh.add(lp)}
+  else{mat=kindMat(KUBSTIL==='akryl'?AF:CF);mesh=new THREE.Mesh(new THREE.BoxGeometry(sz,sz,sz),mat)}body=new THREE.Mesh(new THREE.BoxGeometry(sz*1.06,sz*1.06,sz*1.06),M.proxy);cab.push(0,sz/2,0,0,H-f.y,0)}
+ body.userData.fid=f.id;g.add(mesh,body);
+ const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cab,3));g.add(new THREE.LineSegments(cg,M.cable));
+ return{f,g,body,mesh,mat,kind:TY[f.type].kind,beams:[],pools:[],aim:null,lens:null}}
+let objs=new Map(),TM=0;
+function wordIdx(){const cs=show.fixtures.filter(f=>f.type==='cube'&&f.bokst).sort((a,b)=>a.x-b.x);for(let g=0;g<cs.length;g+=5)cs.slice(g,g+5).sort((a,b)=>b.z-a.z).forEach((f,i)=>f.wi=i)}
+function buildFixtures(){wordIdx();
+ for(const o of objs.values()){fixG.remove(o.g);for(const p of o.pools){poolG.remove(p);p.material.dispose()}
+  o.g.traverse(m=>{if(m.material&&!Object.values(M).includes(m.material))m.material.dispose();if(m.geometry&&m.geometry!==coneG)m.geometry.dispose()})}
+ objs=new Map();
+ let ki=0;
+ for(const f of show.fixtures){const g=new THREE.Group();let body;
+  if(TY[f.type].kind){const o=buildKind(f,g);o.mat.uniforms.ph.value=(ki++)*.137;fixG.add(g);objs.set(f.id,o);continue}
+  if(f.type==='truss')body=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,1),M.truss);
+  else if(f.type==='bar')body=new THREE.Mesh(new THREE.BoxGeometry(.14,.1,1),M.body);
+  else if(f.type==='strobe')body=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.25),M.body);
+  else body=new THREE.Mesh(new THREE.BoxGeometry(.3,.34,.3),M.body);
+  body.userData.fid=f.id;g.add(body);
+  const o={f,g,body,aim:new THREE.Group(),beams:[],pools:[],lens:null};g.add(o.aim);
+  if(f.type!=='truss'){
+   const lg=f.type==='bar'?new THREE.PlaneGeometry(.08,1):f.type==='strobe'?new THREE.PlaneGeometry(.42,.12):new THREE.CircleGeometry(.11,24);
+   o.lens=new THREE.Mesh(lg,new THREE.MeshBasicMaterial({color:'#000000',side:THREE.DoubleSide}));o.lens.rotation.x=Math.PI/2;o.lens.position.y=-.18;o.aim.add(o.lens);
+   const n=f.type==='laser'?7:1;
+   for(let j=0;j<n;j++){const h=new THREE.Group(),m=new THREE.Mesh(coneG,beamMat());m.position.y=-.18;m.frustumCulled=false;h.add(m);o.aim.add(h);
+    const p=new THREE.Mesh(poolGeo,new THREE.MeshBasicMaterial({map:poolTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#000000'}));p.visible=false;poolG.add(p);o.beams.push({h,m});o.pools.push(p)}}
+  fixG.add(g);objs.set(f.id,o)}
+ const s=sel();if(s&&objs.get(s.id))tc.attach(objs.get(s.id).g);else tc.detach()}
+
+const _o=new THREE.Vector3(),_d=new THREE.Vector3(),_dj=new THREE.Vector3(),_p=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Color();
+function hit(o,d){const{L,W,H,stageD,stageH,stageW,walls,ceil}=show.room;let best=60,n=[0,1,0],op=false;const ins=k=>walls[k]==='curtain'?.15:0;
+ const tryP=(t,nx,ny,nz,opq,chk)=>{if(t>.01&&t<best){_p.copy(d).multiplyScalar(t).add(o);if(!chk||chk(_p)){best=t;n=[nx,ny,nz];op=opq}}};
+ if(d.y<0){if(stageD>0&&o.y>stageH+.001)tryP((stageH-o.y)/d.y,0,1,0,true,p=>p.x<-L/2+stageD&&Math.abs(p.z)<Math.min(stageW,W)/2);tryP(-o.y/d.y,0,1,0,true)}
+ if(d.y>0)tryP((H-o.y)/d.y,0,-1,0,ceil!=='glas');
+ if(d.x<0)tryP((-L/2+ins('stage')-o.x)/d.x,1,0,0,walls.stage!=='glass');
+ if(d.x>0)tryP((L/2-ins('back')-o.x)/d.x,-1,0,0,walls.back!=='glass');
+ if(d.z>0)tryP((W/2-ins('left')-o.z)/d.z,0,0,-1,walls.left!=='glass');
+ if(d.z<0)tryP((-W/2+ins('right')-o.z)/d.z,0,0,1,walls.right!=='glass');
+ return{t:best,n,op}}
+function updateFix(o,v){const f=o.f;o.g.position.set(f.x,f.y,f.z);
+ if(f.type==='truss'){o.body.scale.z=f.len;o.g.rotation.y=f.pan*Math.PI/180;return}
+ if(o.kind){o.g.rotation.y=f.pan*Math.PI/180;if(o.kind==='cube')o.mesh.rotation.x=o.body.rotation.x=f.tilt*Math.PI/180;
+  const u=o.mat.uniforms;u.c.value.set(v.color);u.k.value=v.int;u.pat.value=v.pat||0;u.tm.value=TM;u.li.value=f.bokst?LET.indexOf(f.bokst):-1;u.lf.value+=((v.lt||0)-u.lf.value)*.5;return}
+ const p=v.pan*Math.PI/180,t=v.tilt*Math.PI/180;_d.set(Math.sin(t)*Math.cos(p),-Math.cos(t),Math.sin(t)*Math.sin(p));
+ o.aim.quaternion.setFromUnitVectors(DOWN,_d);_c.set(v.color);const I=v.int,n=o.beams.length,las=f.type==='laser';
+ o.lens.material.color.copy(_c).multiplyScalar(.06+I*1.3);
+ for(let j=0;j<n;j++){const b=o.beams[j];let ang=v.angle;
+  if(las){b.h.rotation.set(n>1?(j/(n-1)-.5)*v.angle*Math.PI/180:0,0,0);ang=.3}
+  _dj.set(0,-1,0).applyEuler(b.h.rotation).applyQuaternion(o.aim.quaternion);
+  _o.copy(_dj).multiplyScalar(.18).add(o.g.position);
+  const h=hit(_o,_dj),r=Math.max(.012,h.t*Math.tan(ang*Math.PI/360));
+  b.m.scale.set(r,h.t,r);const k=I*show.haze*Math.min(1,6/ang+.08)*(las?1.6:.95);
+  b.m.material.uniforms.k.value=k;b.m.material.uniforms.c.value.copy(_c);b.m.visible=k>.002;
+  const pl=o.pools[j];
+  if(h.op&&I>.01){const pr=las?.07:r*1.15;_p.copy(_dj).multiplyScalar(h.t).add(_o);_n.set(h.n[0],h.n[1],h.n[2]);pl.position.copy(_p).addScaledVector(_n,.012);pl.lookAt(_p.x+_n.x,_p.y+_n.y,_p.z+_n.z);pl.scale.setScalar(pr);pl.material.color.copy(_c).multiplyScalar(I*Math.min(1.1,1.8/(pr+.4)));pl.visible=true}
+  else pl.visible=false}}
+
+/* ---------- show logic ---------- */
+let T=0,playing=false,selId=null,selCueId=null,last=performance.now(),pps=12,tab='fix';
+const sel=()=>show.fixtures.find(f=>f.id===selId)||null;
+const selCue=()=>show.cues.find(c=>c.id===selCueId)||null;
+const fixV=f=>({pan:f.pan,tilt:f.tilt,color:f.color,int:f.int,angle:f.angle,pat:f.pat||0});
+const liveVals=()=>{const o={};for(const f of show.fixtures)if(f.type!=='truss')o[f.id]=fixV(f);return o};
+function full(c){const o={};for(const f of show.fixtures){if(f.type==='truss')continue;const s=c&&c.states[f.id];o[f.id]=s?{...s}:{...fixV(f),int:0}}return o}
+const _ca=new THREE.Color(),_cb=new THREE.Color();
+function lerpS(a,b,u){const o={};for(const id in b){const x=a[id]||b[id],y=b[id];_ca.set(x.color);_cb.set(y.color);_ca.lerp(_cb,u);
+ o[id]={pan:x.pan+(y.pan-x.pan)*u,tilt:x.tilt+(y.tilt-x.tilt)*u,int:x.int+(y.int-x.int)*u,angle:x.angle+(y.angle-x.angle)*u,color:'#'+_ca.getHexString(),pat:u<.5?x.pat:y.pat}}return o}
+function cueIdx(t){let k=-1;const c=show.cues;for(let i=0;i<c.length;i++)if(c[i].t<=t+1e-6)k=i;return k}
+function evalAt(t){const c=show.cues,k=cueIdx(t);if(k<0)return full(null);const cur=full(c[k]),fd=c[k].fade;
+ if(fd>0&&t<c[k].t+fd)return lerpS(full(k>0?c[k-1]:null),cur,(t-c[k].t)/fd);return cur}
+/* «Följ musiken»: musik/<låt>.json har ett spår per del av låten (kick, klapp, hi-hats, synt, bas; 50 värden i sekunden,
+   byggt med blender/sparspar.py). Varje grupp lyssnar på sin del: Bakom DJ = kicken, kuberna = klappen, slingorna = hi-hats,
+   solfjädern och bågarna = synten, raka slangar = basen. Hastigheten styr djupet (¼ = svagt … 4 = helt). */
+const TA='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_';let TRK=null;
+function loadTrk(){const nm=show.song||SONG;loadTrk.nm=nm;TRK=null;
+ fetch('musik/'+encodeURIComponent(String(nm).replace(/\.[a-z0-9]+$/i,'')+'.json')).then(r=>r.ok?r.json():null).then(j=>{if(!j||loadTrk.nm!==nm)return;const d={};
+  for(const k of['kick','klapp','hat','synt','bas'])if(typeof j[k]==='string'){const s=j[k],a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=Math.max(0,TA.indexOf(s[i]));d[k]=a}
+  TRK={fps:+j.fps||50,start:+j.start||0,d}}).catch(()=>{})}
+function trkRole(f){const n=f.name||'';return f.type==='cube'?'klapp':n.startsWith('Rakt ner')?'bas':n.startsWith('Slinga')?'hat':(n.startsWith('Från DJ')||n.startsWith('Båge'))?'synt':'kick'}
+function trkAt(k,t){const a=TRK&&TRK.d[k];if(!a)return null;const x=(t-TRK.start)*TRK.fps,i=Math.floor(x);if(i<0||i>=a.length-1)return 0;return(a[i]+(a[i+1]-a[i])*(x-i))/63}
+function applyEff(vals,e,time){if(!e||e.type==='none')return vals;
+ const list=show.fixtures.filter(f=>f.type!=='truss'&&(e.target==='alla'||f.type===e.target)),n=list.length;if(!n)return vals;
+ const fq=show.bpm/60*e.speed;
+ list.forEach((f,i)=>{const v=vals[f.id];if(!v)return;const ph=i/n;if(TY[f.type].kind&&(e.type==='svep'||e.type==='fan'))return;
+  const u=(f.x+show.room.L/2)/show.room.L;
+  if(e.type==='ord'){if(f.type!=='cube'||!f.bokst)return;const b=Math.floor(time*fq),cyc=b%16,k=(f.wi|0);
+   /* 16-beat cycle: spell it one letter per beat, flash the whole word, then rest */
+   const on=cyc<5?(cyc>=k?1:0):cyc<8?((time*fq*2)%1<.55?1:0):0;v.lt=Math.max(v.lt||0,on);return}
+  switch(e.type){
+   case'kick':v.int*=.05+.95*Math.exp(-((time*fq)%1)*4.5);break;
+   case'kickp':{/* bas-plucken: en sextondel efter kick 2 i varje takt (uppmätt i X-Pollination: 119 ms efter kick 2, 100–300 Hz).
+      Raka slangar blinkar bara på plucken; allt annat slår på kicken (fart under 1 = mjuk kick). Tiden räknas från låtens första slag. */
+     const bpb=show.bpm/60,bp=playing?(T-(show.beat0||0))*bpb:time*bpb;
+     if(f.name&&f.name.startsWith('Rakt ner')){const x=((bp-2.25)%4+4)%4;/* plucken ligger 2¼ slag efter takt 1 (samma tid som uppmätt, nu räknat från rätt takt 1) */v.int*=.04+.96*Math.exp(-x*4.2)}
+     else{const env=Math.exp(-(((bp%1)+1)%1)*4.5);v.int*=e.speed<1?.55+.45*env:.05+.95*env}break}
+   case'kickm':v.int*=.55+.45*Math.exp(-((time*fq)%1)*4.5);break;
+   case'klapp':{const b=Math.floor(time*fq);v.int*=b%2?.05+.95*Math.exp(-((time*fq)%1)*5):.04;break}
+   case'vag':{const d=u-((time*fq*.5)%1);v.int*=.06+.94*Math.exp(-d*d/.008);break}
+   case'alt':v.int*=(Math.floor(u*6)+Math.floor(time*fq))%2?1:.04;break;
+   case'gnist':{const r=Math.sin((i+1)*91.7+Math.floor(time*fq*4)*47.3)*43758.5;v.int*=(r-Math.floor(r))>.62?1:.03;break}
+   case'puls':v.int*=.3+.7*(.5+.5*Math.sin(2*Math.PI*(fq*time-ph*.5)));break;
+   case'strobe':v.int*=((time*fq*2)%1)<.2?1:0;break;
+   case'chase':{const w=Math.max(1,Math.round(n/6));v.int*=((Math.floor(time*fq*4)-i)%n+n)%n<w?1:.06;break}
+   case'svep':v.pan+=35*Math.sin(2*Math.PI*(fq*.25*time+ph*.5));v.tilt+=12*Math.sin(2*Math.PI*(fq*.5*time+ph));break;
+   case'fan':v.pan+=40*Math.sin(2*Math.PI*fq*.25*time)*(n>1?i/(n-1)*2-1:0);break;
+   case'musik':{const m=trkAt(trkRole(f),T);if(m===null)break;const dp={.25:.3,.5:.5,1:.75,2:.9,4:1}[e.speed]||.75;v.int*=(1-dp)+dp*m;break}
+   case'regn':_ca.setHSL((time*fq*.1+ph)%1,1,.5);v.color='#'+_ca.getHexString();break}});
+ return vals}
+const audio=new Audio();let peaks=null,peakDur=0;
+function setPlay(p){playing=p;$('#play').textContent=p?'❚❚ Paus':'▶ Spela';
+ if(p){if(T>=show.dur-.05)T=0;if(audio.src){try{audio.currentTime=T}catch(e){}audio.play().catch(()=>{})}}else{audio.pause();loadAt(T)}}
+function loadAt(t){if(show.cues.length){const s=evalAt(t);for(const f of show.fixtures){const v=s[f.id];if(!v)continue;if(TY[f.type].kind){f.color=v.color;f.int=v.int;f.pat=v.pat||0}else Object.assign(f,v)}}const k=cueIdx(t);selCueId=k>=0?show.cues[k].id:null;
+ if((tab==='fix'&&sel())||tab==='cues')renderPanel();markCues();movePH()}
+function seek(t){T=Math.min(show.dur,Math.max(0,t));if(playing&&audio.src){try{audio.currentTime=T}catch(e){}}if(!playing)loadAt(T);movePH()}
+function snapshot(){const o={};for(const f of show.fixtures)if(f.type!=='truss')o[f.id]=fixV(f);return o}
+function addCue(){const ex=show.cues.find(c=>Math.abs(c.t-T)<.05);
+ if(ex){ex.states=snapshot();selCueId=ex.id;flash('Cuen på den här tiden uppdaterades')}
+ else{const c={id:uid(),t:Math.round(T*10)/10,name:'Cue '+(show.cues.length+1),fade:2,eff:{type:'none',target:'alla',speed:1},eff2:{type:'none',target:'alla',speed:1},states:snapshot()};show.cues.push(c);show.cues.sort((a,b)=>a.t-b.t);selCueId=c.id;flash('Ny cue vid '+fmt(c.t))}
+ changed();drawTL();tabTo('cues')}
+function updCue(){const c=selCue();if(!c)return addCue();c.states=snapshot();changed();flash('Ljuset sparat i «'+c.name+'»')}
+function delCue(){const c=selCue();if(!c)return flash('Välj en cue först');show.cues=show.cues.filter(x=>x!==c);selCueId=null;changed();drawTL();renderPanel()}
+function delFix(f){show.fixtures=show.fixtures.filter(x=>x!==f);for(const c of show.cues)delete c.states[f.id];selId=null;buildFixtures();changed();renderPanel()}
+function addFix(type){const R=show.room,t=TY[type],fx=-R.L/2+R.stageD,c=show.fixtures.filter(f=>f.type===type).length+1;
+ const f={id:uid(),type,name:t.n.replace(' (golv)','').replace(' (neon)','')+' '+c,x:fx-.4,y:t.hang?R.H-.9:R.stageH+.06,z:Math.max(-R.W/2+.5,Math.min(R.W/2-.5,((c-1)%7-3)*1.4)),pan:0,tilt:t.hang?30:172,color:t.c,int:1,angle:t.a||1,len:8,sag:.8,pat:0,form:0};
+ if(type==='truss'){f.y=R.H-.6;f.z=0;f.len=Math.max(1,Math.min(10,R.W-1));f.x=0}
+ if(t.kind){const tg=orbit.target;f.x=r1(Math.max(-R.L/2+1,Math.min(R.L/2-1,tg.x)));f.z=r1(Math.max(-R.W/2+1,Math.min(R.W/2-1,tg.z)));f.tilt=0;
+  if(t.kind==='tube'){f.y=R.H-.75;f.len=3;f.sag=.8;f.pan=Math.round(Math.random()*180-90)}else{f.y=r1(R.H-1.7);f.len=.6}}
+ show.fixtures.push(f);buildFixtures();select(f.id);changed();flash('Dra i pilarna för att flytta den')}
+function aim(f,x,y,z){const vx=x-f.x,vy=y-f.y,vz=z-f.z,l=Math.hypot(vx,vy,vz)||1;f.tilt=Math.round(Math.acos(-vy/l)*180/Math.PI);f.pan=Math.round(Math.atan2(vz,vx)*180/Math.PI);changed();renderPanel()}
+function select(id){selId=id;const o=id&&objs.get(id);if(o)tc.attach(o.g);else tc.detach();tabTo('fix')}
+
+/* ---------- timeline ---------- */
+const tl=$('#tl'),tli=$('#tli'),tlc=$('#tlc'),ph=$('#ph');
+function drawTL(){const w=Math.max(tl.clientWidth,Math.ceil(show.dur*pps)+40),h=tl.clientHeight||96,dpr=Math.min(devicePixelRatio,2),cw=Math.min(w,16000);
+ tli.style.width=w+'px';tlc.width=cw*dpr;tlc.height=h*dpr;tlc.style.width=cw+'px';const x=tlc.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,cw,h);
+ if(peaks){x.fillStyle='rgba(170,165,200,.32)';const bw=Math.max(1,peakDur*pps/peaks.length),mid=24+(h-24)/2;for(let i=0;i<peaks.length;i++){const px=i/peaks.length*peakDur*pps;if(px>cw)break;const a=peaks[i]*(h-30)/2;x.fillRect(px,mid-a,bw,a*2)}}
+ const lab=pps>=24?2:pps>=10?5:pps>=5?10:30,tick=pps>=5?1:5;x.fillStyle='#8f8ca2';x.font='11px "Inter Tight",system-ui';
+ for(let s=0;s<=show.dur;s+=tick){const px=s*pps;if(px>cw)break;const mj=s%lab===0;x.fillRect(px,0,1,mj?12:5);if(mj)x.fillText(fmt(s).replace('.0',''),px+4,13)}
+ x.fillStyle='rgba(255,255,255,.08)';x.fillRect(show.dur*pps,0,1,h);
+ tli.querySelectorAll('.cue').forEach(e=>e.remove());
+ show.cues.forEach((c,i)=>{const e=document.createElement('div');e.className='cue'+(c.id===selCueId?' on':'');e.dataset.id=c.id;e.style.left=(c.t*pps)+'px';const nx=show.cues[i+1];
+  e.style.width=Math.max(28,((nx?nx.t:show.dur)-c.t)*pps)+'px';const fd=document.createElement('span');fd.className='fd';fd.style.width=(c.fade*pps)+'px';e.append(fd,document.createTextNode(c.name));tli.append(e)});
+ movePH()}
+function markCues(){tli.querySelectorAll('.cue').forEach(e=>e.classList.toggle('on',e.dataset.id===selCueId))}
+function movePH(){ph.style.transform='translateX('+(T*pps)+'px)';$('#time').textContent=fmt(T)}
+function followPH(){const px=T*pps;if(px>tl.scrollLeft+tl.clientWidth-40||px<tl.scrollLeft)tl.scrollLeft=Math.max(0,px-40)}
+let drag=null;
+const tAt=e=>(e.clientX-tli.getBoundingClientRect().left)/pps;
+tli.addEventListener('pointerdown',e=>{const ce=e.target.closest('.cue');
+ if(ce){const c=show.cues.find(x=>x.id===ce.dataset.id);if(!c)return;drag={c,el:ce,x0:e.clientX,t0:c.t,moved:false};ce.setPointerCapture(e.pointerId);e.preventDefault();return}
+ drag={seek:true,touch:e.pointerType!=='mouse',x0:e.clientX};if(!drag.touch){tli.setPointerCapture(e.pointerId);seek(tAt(e))}});
+tli.addEventListener('pointermove',e=>{if(!drag)return;if(drag.seek){if(!drag.touch)seek(tAt(e));return}
+ if(!e.buttons)return;const dx=e.clientX-drag.x0;if(Math.abs(dx)>10)drag.moved=true;if(drag.moved){drag.c.t=Math.min(show.dur,Math.max(0,Math.round((drag.t0+dx/pps)*10)/10));drag.el.style.left=drag.c.t*pps+'px'}});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;
+ if(d.seek){if(d.touch&&Math.abs(e.clientX-d.x0)<6)seek(tAt(e));return}
+ selCueId=d.c.id;if(d.moved){show.cues.sort((a,b)=>a.t-b.t);changed();drawTL();tabTo('cues')}else{seek(d.c.t);selCueId=d.c.id;markCues();tabTo('cues')}};
+tli.addEventListener('pointerup',endDrag);tli.addEventListener('pointercancel',()=>{drag=null});
+$('#zi').onclick=()=>{pps=Math.min(80,pps*1.5);drawTL();followPH()};
+$('#zo').onclick=()=>{pps=Math.max(2,pps/1.5);drawTL();followPH()};
+$('#play').onclick=()=>setPlay(!playing);
+$('#fromstart').onclick=()=>{seek(0);if(!playing)setPlay(true)};
+$('#addc').onclick=addCue;$('#upc').onclick=updCue;$('#delc').onclick=delCue;
+const songLabel=()=>{$('#songn').textContent=audio.src?show.song:show.song&&!show.ingenLat?show.song+' (ladda den igen här)':'Ingen låt';$('#tabortlat').hidden=!audio.src&&(!show.song||show.ingenLat)};
+async function useSong(file,name,mine){if(audio.src)URL.revokeObjectURL(audio.src);delete show.ingenLat;audio.src=URL.createObjectURL(file);show.song=name.slice(0,120);songLabel();if(mine)flash('Låten är laddad');
+ try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),buf=await ac.decodeAudioData(await file.arrayBuffer()),ch=buf.getChannelData(0),N=Math.min(8000,Math.ceil(buf.duration*25)),step=Math.max(1,Math.floor(ch.length/N));
+  peaks=new Float32Array(N);for(let i=0;i<N;i++){let m=0;for(let j=i*step,e2=Math.min(ch.length,j+step);j<e2;j+=4){const a=Math.abs(ch[j]);if(a>m)m=a}peaks[i]=m}
+  peakDur=buf.duration;if(buf.duration>show.dur)show.dur=Math.ceil(buf.duration);ac.close();}catch(err){}drawTL();if(mine)changed()}
+$('#song').addEventListener('change',e=>{const file=e.target.files[0];if(file){useSong(file,file.name,true);if(SHOWS[SHOW]&&SHOWS[SHOW].egen&&window.IDB)IDB.put(SHOW,file).catch(()=>{})}});
+/* the show's own song ships with the page, so Play has music on every device */
+const SONG='shm-msg-intro.mp3';
+function builtinSong(){if(audio.src||show.ingenLat||builtinSong.tried===(show.song||SONG))return;const nm=show.song||SONG,k=SHOW;builtinSong.tried=nm;
+ const web=()=>fetch('musik/'+encodeURIComponent(nm)).then(r=>r.ok?r.blob():null).then(b=>{if(b&&!audio.src&&SHOW===k)useSong(b,nm,false)}).catch(()=>{});
+ if(SHOWS[k]&&SHOWS[k].egen&&window.IDB)IDB.get(k).then(b=>{if(b&&!audio.src&&SHOW===k)useSong(b,nm,false);else web()}).catch(web);else web()}
+
+/* ---------- panel ---------- */
+const pn=$('#pn');
+const rng=(l,k,v,a,b,u,at='k')=>`<label><span>${l}<output>${v}${u}</output></span><input type="range" min="${a}" max="${b}" data-${at}="${k}" data-u="${u}" value="${v}"></label>`;
+function tabTo(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));renderPanel()}
+function dmxMap(){const m={};let u=1,a=1;for(const f of show.fixtures){const ch=chOf(f);if(!ch)continue;if(a+ch-1>512){u++;a=1}m[f.id]=u+'.'+a;a+=ch}return m}
+function effUI(k,e,lab){return`<div class="g3"><label>${lab}<select data-${k}="type">${Object.entries(EFF).map(([x,v])=>`<option value="${x}"${e.type===x?' selected':''}>${v}</option>`).join('')}</select></label>
+   <label>På<select data-${k}="target"><option value="alla"${e.target==='alla'?' selected':''}>Alla</option>${Object.keys(TY).filter(x=>x!=='truss').map(x=>`<option value="${x}"${e.target===x?' selected':''}>${TY[x].n}</option>`).join('')}</select></label>
+   <label>Fart<select data-${k}="speed">${SPD.map(([v,l])=>`<option value="${v}"${e.speed===v?' selected':''}>${l}</option>`).join('')}</select></label></div>`}
+function renderPanel(){const R=show.room;let h='';
+ if(tab==='fix'){const f=sel(),dm=dmxMap();
+  if(!f){h=`<p class="note">Tryck på en armatur i rummet för att flytta och ställa in den. Dra i pilarna för att flytta.</p><h3>Lägg till</h3><div class="adds">${Object.keys(TY).map(k=>`<button data-add="${k}">${TY[k].n}</button>`).join('')}</div>
+   <h3>I rummet · ${show.fixtures.length} st</h3><ul class="list">${show.fixtures.map(f=>`<li><button data-sel="${f.id}"><i class="dot" style="background:${f.color};color:${f.color}"></i>${esc(f.name)}<small>${dm[f.id]?'DMX '+dm[f.id]:''}</small></button></li>`).join('')||'<li class="note">Tomt. Lägg till din första armatur ovan.</li>'}</ul>`}
+  else{const t=TY[f.type];
+   h=`<div class="btns"><b>${esc(t.n)}</b><span class="mu">${dm[f.id]?'DMX '+dm[f.id]+' · '+chOf(f)+' kanaler':''}</span></div>
+   <label>Namn<input type="text" data-k="name" value="${esc(f.name)}"></label>
+   <div class="g3"><label>Från scenväggen<input type="number" step="0.1" data-k="px" value="${r1(f.x+R.L/2)}"></label><label>Från vänster<input type="number" step="0.1" data-k="pz" value="${r1(R.W/2-f.z)}"></label><label>Höjd<input type="number" step="0.1" data-k="y" value="${r1(f.y)}"></label></div>
+   <p class="note">Meter. Vänster räknas sett från publiken mot scenen.</p>`;
+   const swh=`<div><label>Färg</label><div class="sw"><input type="color" data-k="color" value="${f.color}" aria-label="Välj färg">${SW.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="Färg ${c}"></button>`).join('')}</div></div>`;
+   if(f.type==='truss')h+=`<label>Längd (m)<input type="number" step="0.5" min="0.5" data-k="len" value="${f.len}"></label>${rng('Vridning','pan',Math.round(f.pan),-180,180,'°')}`;
+   else if(t.kind)h+=`<div class="g2"><label>${t.kind==='tube'?'Spännvidd (m)':'Storlek (m)'}<input type="number" step="0.1" min="0.2" data-k="len" value="${r1(f.len)}"></label>${t.kind==='tube'?`<label>Form<select data-k="form">${['Båge','Slingor','Rakt ner'].map((p,i)=>`<option value="${i}"${f.form===i?' selected':''}>${p}</option>`).join('')}</select></label><label>Hänger ner (m)<input type="number" step="0.1" min="0" data-k="sag" value="${r1(f.sag)}"></label>`:''}</div>`
+    +rng('Intensitet','int',Math.round(f.int*100),0,100,'%')+swh
+    +`<label>Mönster<select data-k="pat">${PATS[t.kind].map((p,i)=>`<option value="${i}"${f.pat===i?' selected':''}>${p}</option>`).join('')}</select></label>`
+    +rng('Vridning','pan',Math.round(f.pan),-180,180,'°')+(t.kind==='cube'?rng('Lutning','tilt',Math.round(f.tilt),-45,45,'°')+`<label>Bokstav på kuben<input type="text" maxlength="1" data-k="bokst" value="${esc(f.bokst||'')}"></label><p class="note">Syns när en cue har effekten «EXXET-bokstäver blinkar».</p>`:'');
+   else h+=rng('Intensitet','int',Math.round(f.int*100),0,100,'%')+`<div><label>Färg</label><div class="sw"><input type="color" data-k="color" value="${f.color}" aria-label="Välj färg">${SW.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="Färg ${c}"></button>`).join('')}</div></div>`
+    +rng('Pan (vridning)','pan',Math.round(f.pan),-180,180,'°')+rng('Tilt (lutning)','tilt',Math.round(f.tilt),-180,180,'°')+rng(f.type==='laser'?'Solfjäder':'Zoom / spridning','angle',Math.round(f.angle),1,f.type==='strobe'?120:90,'°')
+    +`<div class="btns"><button data-act="aimS">Rikta mot scenen</button><button data-act="aimP">Rikta mot publiken</button></div>`;
+   h+=`<div class="btns"><button data-act="dup">Duplicera</button><button data-act="desel">Klar</button><button data-act="del" class="danger">Ta bort</button></div>
+   <p class="note">Det du ställer in här är ljuset just nu. Tryck «Spara ljuset i cue» för att lägga in det i showen.</p>`}}
+ else if(tab==='cues'){const c=selCue();
+  h=`<p class="note">Ställ in ljuset, flytta tidslinjen och tryck «+ Cue här». Varje cue tonar in under sin fade-tid. Dra en cue i tidslinjen för att flytta den.</p>`;
+  if(c)h+=`<h3>Vald cue</h3><label>Namn<input type="text" data-c="name" value="${esc(c.name)}"></label>
+   <div class="g2"><label>Start (sek)<input type="number" step="0.1" min="0" data-c="t" value="${c.t}"></label><label>Fade (sek)<input type="number" step="0.1" min="0" data-c="fade" value="${c.fade}"></label></div>
+   ${effUI('e',c.eff,'Effekt 1')}${effUI('e2',c.eff2||{type:'none',target:'alla',speed:1},'Effekt 2')}
+   <div class="btns"><button data-act="updc">Spara ljuset i cuen</button><button data-act="delc" class="danger">Ta bort cue</button></div>`;
+  h+=`<h3>Alla cues · ${show.cues.length}</h3><ul class="list">${show.cues.map(x=>`<li><button data-cue="${x.id}" class="${x.id===selCueId?'on':''}"><b style="font-variant-numeric:tabular-nums;font-weight:500">${fmt(x.t)}</b>${esc(x.name)}<small>${x.eff.type!=='none'?EFF[x.eff.type]:''}${x.fade?' · '+x.fade+' s':''}</small></button></li>`).join('')||'<li class="note">Inga cues än.</li>'}</ul>`}
+ else if(tab==='room'){
+  h=`<p class="note">Format efter bilden: fönster till vänster, vit vägg till höger, röd ridå bakom scenen och entrén bak till vänster (sett mot scenen). Måtten är uppskattade, så mät gärna på plats och skriv in dem här.</p>
+  <div class="g3"><label>Längd (m)<input type="number" step="0.5" data-r="L" value="${R.L}"></label><label>Bredd (m)<input type="number" step="0.5" data-r="W" value="${R.W}"></label><label>Takhöjd (m)<input type="number" step="0.1" data-r="H" value="${R.H}"></label></div>
+  <h3>Scen</h3><div class="g3"><label>Djup (m)<input type="number" step="0.5" min="0" data-r="stageD" value="${R.stageD}"></label><label>Ridåns bredd<input type="number" step="0.5" min="0" data-r="stageW" value="${R.stageW}"></label><label>Podie (m)<input type="number" step="0.1" min="0" data-r="stageH" value="${R.stageH}"></label></div>
+  <h3>Väggar</h3><div class="g2">${[['stage','Bakom scenen'],['back','Bak, vid entrén'],['left','Vänster'],['right','Höger']].map(([k,l])=>`<label>${l}<select data-w="${k}">${Object.entries(WT).map(([v,t])=>`<option value="${v}"${R.walls[k]===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="g2"><label>Tak<select data-r="ceil"><option value="tak"${R.ceil==='tak'?' selected':''}>Vitt med ventilation</option><option value="glas"${R.ceil==='glas'?' selected':''}>Glastak</option></select></label>
+  <label>Rund bar i mitten<select data-r="bar">${[[1,'Ja'],[0,'Nej']].map(([k,l])=>`<option value="${k}"${R.bar===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label>VIP-sektioner vid fönstren<select data-r="vip">${[0,1,2,3].map(k=>`<option value="${k}"${R.vip===k?' selected':''}>${k||'Inga'}</option>`).join('')}</select></label>
+  <label>Möblering<select data-r="furn">${[['none','Inget (stående)'],['langbord','Långbord (middag)'],['rundbord','Runda bord']].map(([k,l])=>`<option value="${k}"${R.furn===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
+  ${rng('Allmänljus (taklamporna)','house',Math.round(R.house*100),0,100,'%','r')}
+  ${rng('Rök / haze','haze',Math.round(show.haze*100),0,100,'%','s')}
+  <div class="g2"><label>Takt (BPM)<input type="number" min="40" max="220" data-s="bpm" value="${show.bpm}"></label><label>Showens längd (sek)<input type="number" min="10" data-s="dur" value="${show.dur}"></label></div>
+  <button data-act="tap">Tappa takten (tryck i takt)</button>
+  <h3>Börja om</h3><div class="btns"><button data-act="demo">Ladda exempelshowen</button><button data-act="clear" class="danger">Töm allt</button></div>`}
+ else{const dm=dmxMap();
+  h=`<p class="note">Rigglistan visar var varje sak ska hänga och vilken DMX-adress den ska ha. Mått i meter från scenväggen och från vänster vägg sett från publiken.</p>
+  <div class="btns"><button data-act="csv">Kopiera tabellen</button><button data-act="dl">Ladda ner CSV</button></div>
+  <div class="scroll"><table><thead><tr><th>Namn</th><th class="n">DMX</th><th class="n">Scenvägg</th><th class="n">Vänster</th><th class="n">Höjd</th></tr></thead><tbody>${show.fixtures.map(f=>`<tr><td>${esc(f.name)}<br><span class="note">${esc(TY[f.type].n)}${chOf(f)?' · '+chOf(f)+' kan.':''}${f.type==='tube'?' · '+['båge','slingor','rakt ner'][f.form||0]+', '+(f.form===2?r1(f.sag):r1(f.len))+' m':f.type==='cube'?' · '+r1(f.len)+' m':''}</span></td><td class="n">${dm[f.id]||'–'}</td><td class="n">${r1(f.x+R.L/2)}</td><td class="n">${r1(R.W/2-f.z)}</td><td class="n">${r1(f.y)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Hela showen som fil</h3><p class="note">För säkerhetskopia, eller för att föra över till ljusbordet senare.</p><div class="btns"><button data-act="exp">Kopiera showfilen</button><button data-act="dlj">Ladda ner showfilen</button></div>
+  <label>Klistra in en showfil för att läsa in den<textarea id="imp" rows="3"></textarea></label><div class="btns"><button data-act="imp">Läs in</button></div>`}
+ pn.innerHTML=h}
+function confirm2(b,fn){if(b.dataset.arm){fn();return}b.dataset.arm=1;const t=b.textContent;b.textContent='Säker? Tryck igen';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent=t}},3000)}
+function afterLoad(){selId=null;selCueId=null;T=0;buildRoom();buildFixtures();loadAt(0);drawTL();renderPanel();changed();setView('fri')}
+const csv=()=>{const R=show.room,dm=dmxMap(),q=s=>'"'+String(s).replace(/"/g,'""')+'"',d=v=>String(r1(v)).replace('.',',');
+ return['Namn;Typ;DMX;Kanaler;Från scenväggen (m);Från vänster (m);Höjd (m)'].concat(show.fixtures.map(f=>[q(f.name),q(TY[f.type].n),dm[f.id]||'',chOf(f)||'',d(f.x+R.L/2),d(R.W/2-f.z),d(f.y)].join(';'))).join('\n')};
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);flash(ok)}catch(e){flash('Kopieringen blockerades. Använd ladda ner istället.')}}
+let dls=null;
+async function save(name,data){if(!dls)return copy(data,'Nedladdning går inte här, så jag kopierade istället');try{await dls.save({filename:name,data});flash('Filen sparad')}catch(e){flash('Nedladdningen avbröts')}}
+let taps=[];
+function tap(){const n=performance.now();taps=taps.filter(t=>n-t<3000);taps.push(n);if(taps.length>=3){show.bpm=Math.round(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)));changed();const i=pn.querySelector('[data-s=bpm]');if(i)i.value=show.bpm;flash('Takt: '+show.bpm+' BPM')}else flash('Fortsätt trycka i takt')}
+pn.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=sel(),R=show.room,a=b.dataset.act;
+ if(b.dataset.add)return addFix(b.dataset.add);
+ if(b.dataset.sel)return select(b.dataset.sel);
+ if(b.dataset.cue){const c=show.cues.find(x=>x.id===b.dataset.cue);if(c){seek(c.t);selCueId=c.id;markCues();renderPanel()}return}
+ if(b.dataset.col&&f){f.color=b.dataset.col;changed();renderPanel();return}
+ if(a==='desel')select(null);
+ else if(a==='del'&&f)confirm2(b,()=>delFix(f));
+ else if(a==='dup'&&f){const n={...f,id:uid(),name:f.name+' kopia',z:Math.max(-R.W/2,f.z-1)};show.fixtures.splice(show.fixtures.indexOf(f)+1,0,n);for(const c of show.cues)if(c.states[f.id])c.states[n.id]={...c.states[f.id]};buildFixtures();select(n.id);changed()}
+ else if(a==='aimS'&&f)aim(f,-R.L/2+R.stageD/2,R.stageH+1,0);
+ else if(a==='aimP'&&f)aim(f,R.L/4,1.2,0);
+ else if(a==='updc')updCue();else if(a==='delc')delCue();
+ else if(a==='tap')tap();
+ else if(a==='demo')confirm2(b,()=>{show=demo();afterLoad();flash('Exempelshowen är laddad')});
+ else if(a==='clear')confirm2(b,()=>{const r=show.room;show=blank();show.room=r;afterLoad();flash('Tomt rum')});
+ else if(a==='csv')copy(csv(),'Rigglistan är kopierad');
+ else if(a==='dl')save('glasannexet-rigglista.csv',csv());
+ else if(a==='exp')copy(JSON.stringify(show),'Showfilen är kopierad');
+ else if(a==='dlj')save('exxet-glasannexet-show.json',JSON.stringify(show,null,1));
+ else if(a==='imp'){try{show=clean(JSON.parse($('#imp').value));afterLoad();flash('Showen är inläst')}catch(err){flash('Kunde inte läsa showfilen')}}});
+const onInput=e=>{const el=e.target,f=sel(),R=show.room,d=el.dataset;
+ if(el.type==='range'){const o=el.parentElement.querySelector('output');if(o)o.textContent=el.value+(d.u||'')}
+ if(d.k&&f){const k=d.k;
+  if(k==='name')f.name=el.value.slice(0,60);
+  else if(k==='color')f.color=hex(el.value,f.color);
+  else if(k==='bokst'){const L=el.value.toUpperCase().slice(0,1);f.bokst=LET.includes(L)?L:'';wordIdx()}
+  else{const v=Number(el.value);if(el.value===''||!isFinite(v))return;if(k==='px')f.x=v-R.L/2;else if(k==='pz')f.z=R.W/2-v;else if(k==='int')f.int=num(v/100,1,0,1);else if(k==='y')f.y=num(v,f.y,0,30);else if(k==='len')f.len=num(v,1,.2,40);else if(k==='sag')f.sag=num(v,.8,0,4);else if(k==='pat')f.pat=Math.round(num(v,0,0,4));else if(k==='form')f.form=Math.round(num(v,0,0,2));else f[k]=v}
+  if(k==='len'&&f.type!=='truss'||k==='sag'||k==='form')buildFixtures();
+  changed();return}
+ if(d.s){const v=Number(el.value);if(!isFinite(v)||el.value==='')return;if(d.s==='haze')show.haze=v/100;else if(d.s==='bpm')show.bpm=num(v,128,40,220);else if(d.s==='dur'){show.dur=num(v,180,10,1800);drawTL()}changed();return}
+ if(d.w){R.walls[d.w]=el.value;show.room=cleanRoom(R);buildRoom();changed();return}
+ if(d.r){if(d.r==='ceil'||d.r==='furn')R[d.r]=el.value;else{const v=Number(el.value);if(!isFinite(v)||el.value===''||v<0)return;R[d.r]=d.r==='house'?v/100:v}
+  show.room=cleanRoom(R);if(d.r!=='house')buildRoom();changed();return}
+ const c=selCue();if(!c)return;
+ if(d.c){if(d.c==='name')c.name=el.value.slice(0,60)||'Cue';else{const v=Number(el.value);if(!isFinite(v)||el.value==='')return;if(d.c==='t'){c.t=num(v,0,0,show.dur);show.cues.sort((a,b)=>a.t-b.t)}else c.fade=num(v,0,0,60)}drawTL();changed();return}
+ if(d.e){c.eff[d.e]=d.e==='speed'?Number(el.value):el.value;changed()}
+ if(d.e2){if(!c.eff2)c.eff2={type:'none',target:'alla',speed:1};c.eff2[d.e2]=d.e2==='speed'?Number(el.value):el.value;changed()}};
+pn.addEventListener('input',onInput);
+pn.addEventListener('change',e=>{if(e.target.tagName==='SELECT'||e.target.type==='checkbox')onInput(e);if(e.target.dataset.c||e.target.dataset.e)renderPanel()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)tabTo(b.dataset.tab)});
+
+/* ---------- interaction ---------- */
+tc.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value});
+tc.addEventListener('objectChange',()=>{const f=sel();if(!f||!tc.object)return;const p=tc.object.position,R=show.room;if(p.y<0)p.y=0;f.x=p.x;f.y=p.y;f.z=p.z;
+ const q=k=>pn.querySelector('[data-k="'+k+'"]');if(q('px')){q('px').value=r1(f.x+R.L/2);q('pz').value=r1(R.W/2-f.z);q('y').value=r1(f.y)}changed()});
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null;
+R3.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+R3.domElement.addEventListener('pointerup',e=>{if(!down)return;const dd=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(dd>6||tc.dragging||tc.axis)return;
+ const r=R3.domElement.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mp,cam);
+ const hs=ray.intersectObjects([...objs.values()].map(o=>o.body),false);if(hs.length)select(hs[0].object.userData.fid);else if(selId)select(null)});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(e.key==='Escape'&&selId)select(null);else if(e.key==='Delete'&&sel())delFix(sel())});
+let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setView(v){const R=show.room,{L,W,H}=R;let p,t;
+ if(v==='publik'){p=[L/2-.9,1.7,0];t=[L/2-1.9,1.73,0]}
+ else if(v==='scen'){p=[-L/2+Math.max(.6,R.stageD-.8),R.stageH+1.7,0];t=[L/2,1.6,0]}
+ else if(v==='ovan'){p=[0,Math.max(L,W)*1.15,.01];t=[0,0,0]}
+ else{p=[L*.4,H*.9,W*.4];t=[-L*.22,1.2,0]}
+ tw={p0:cam.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()};
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);if(comp){comp.setPixelRatio(R3.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix();drawTL()});ro.observe(view);
+
+/* ---------- saving ---------- */
+let saveT=0,writing=false,again=false,lastJ='',ref=null;
+/* saved compactly: a cue keeps only the lights that are on (a missing light is off), so a whole show fits in one document */
+const pack=o=>{const idx=new Map((o.fixtures||[]).map((f,i)=>[f.id,i])),kind=new Set((o.fixtures||[]).filter(f=>TY[f.type]&&TY[f.type].kind).map(f=>f.id));
+ /* a cue is one short line: "light,colour,level[,pattern]" per light that is on; LED tubes and cubes need nothing more */
+ return JSON.stringify({...o,cues:(o.cues||[]).map(c=>{const S=[];for(const[id,x]of Object.entries(c.states||{})){if(!x||!(x.int>0)||!idx.has(id))continue;
+   const i=idx.get(id),col=String(x.color||'#ffffff').slice(1),it=Math.round(x.int*1000)/1000;
+   S.push((kind.has(id)?(x.pat?[i,col,it,x.pat]:[i,col,it]):[i,col,it,x.pat||0,x.pan,x.tilt,x.angle]).join(','))}
+  const r={id:c.id,t:c.t,name:c.name,fade:c.fade,S:S.join(';')};if(c.eff&&c.eff.type!=='none')r.eff=c.eff;if(c.eff2&&c.eff2.type!=='none')r.eff2=c.eff2;return r})})};
+function changed(){try{localStorage.setItem(LSK(),pack(show))}catch(e){}if(!ref)return;clearTimeout(saveT);saveT=setTimeout(push,1200);st('Sparar…')}
+async function push(){saveT=0;if(!ref)return;if(writing){again=true;return}writing=true;const j=pack(show);
+ if(j!==lastJ){try{await ref.set({json:j,at:Date.now()});lastJ=j;st('Sparat · alla med länken ser samma show')}
+  catch(e){const c=e&&e.code;st(c==='invalid_argument'?'Du kan titta men inte spara ändringar ('+Math.round(j.length/1024)+' kB)':c==='quota_exceeded'?'Showen är för stor för att sparas':'Kunde inte spara just nu, försöker igen');if(c==='unavailable'||c==='resource_exhausted')setTimeout(changed,4000)}}
+ else st('Sparat');writing=false;if(again){again=false;push()}}
+let DB=null,unsub=null;
+(async()=>{let db=null;try{db=window.claude&&claude.use?await claude.use('db'):null}catch(e){}
+ try{dls=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){}
+ if(!db){st('Sparas i den här webbläsaren');return}
+ DB=db;connect();egnaSync()})();
+function connect(){if(!DB)return;if(typeof unsub==='function'){try{unsub()}catch(e){}}unsub=null;
+ const my=ref=DB.doc(SHOWS[SHOW].doc);lastJ='';let first=true;const tm=setTimeout(()=>st('Når inte servern än, visar senaste kopian'),10000);
+ unsub=ref.onSnapshot(s=>{if(ref!==my)return;if(!s.metadata.fromCache)clearTimeout(tm);if(s.metadata.hasPendingWrites)return;
+  if(!s.exists){if(!s.metadata.fromCache&&first){first=false;push()}return}
+  first=false;const d=s.data(),j=d&&typeof d.json==='string'?d.json:'';if(!j||j===lastJ||saveT||writing){if(j===lastJ&&!s.metadata.fromCache)st('Sparat · alla med länken ser samma show');return}
+  try{const keep=selId,kc=selCueId;show=clean(JSON.parse(j));lastJ=j;try{localStorage.setItem(LSK(),j)}catch(e){}
+   selId=show.fixtures.some(f=>f.id===keep)?keep:null;selCueId=show.cues.some(c=>c.id===kc)?kc:null;
+   buildRoom();buildFixtures();if(!playing&&!pn.contains(document.activeElement))loadAt(T);drawTL();if(!pn.contains(document.activeElement))renderPanel();songLabel();builtinSong();
+   st(s.metadata.fromCache?'Visar senaste sparade kopian':'Uppdaterad · alla med länken ser samma show');
+   if(!s.metadata.fromCache&&pack(show)!==j)changed()}catch(e){}},
+  err=>{if(ref!==my)return;clearTimeout(tm);ref=null;st('Synken bröts, ändringar sparas i den här webbläsaren')})}
+/* byt flik: spara det som väntar, stoppa, ladda den andra showen och dess låt */
+async function switchShow(k){if(!SHOWS[k]||k===SHOW)return;if(playing)setPlay(false);
+ if(saveT){clearTimeout(saveT);await push()}
+ SHOW=k;try{localStorage.setItem('exxet-vald-show',k)}catch(e){}
+ audio.pause();if(audio.src){try{URL.revokeObjectURL(audio.src)}catch(e){}audio.removeAttribute('src');audio.load()}peaks=null;peakDur=0;builtinSong.tried=null;
+ try{const j=localStorage.getItem(LSK());show=j?clean(JSON.parse(j)):demo()}catch(e){show=demo()}
+ selId=null;selCueId=null;T=0;buildRoom();buildFixtures();loadAt(0);movePH();renderPanel();drawTL();songLabel();showTabs();builtinSong();
+ if(DB){st('Byter show…');connect()}else st('Sparas i den här webbläsaren')}
+function showTabs(){document.querySelectorAll('[data-show]').forEach(b=>{b.classList.toggle('on',b.dataset.show===SHOW);b.hidden=DOLDA.includes(b.dataset.show)});{const a=document.getElementById('aterstall');if(a)a.hidden=!DOLDA.length}document.querySelectorAll('[data-kub]').forEach(b=>b.classList.toggle('on',b.dataset.kub===KUBSTIL))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kub]');if(!b||b.dataset.kub===KUBSTIL)return;KUBSTIL=b.dataset.kub;try{localStorage.setItem('exxet-kubstil',KUBSTIL)}catch(er){}buildFixtures();showTabs();
+ const m=$('#msg');if(m){m.textContent={kub:'LED-kuber (budgivningen)',trad:'Trådkuber: ram av LED-neon, neonbokstav inuti',akryl:'Akrylkuber: egenbyggda, LED-slinga + 8×8-pixelpanel'}[KUBSTIL];clearTimeout(m._t);m._t=setTimeout(()=>m.textContent='',3500)}});
+document.querySelector('.shows').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(b)switchShow(b.dataset.show)});
+
+/* ---------- XR ---------- */
+(async()=>{const b=$('#xr');try{if(!navigator.xr)return;const ar=await navigator.xr.isSessionSupported('immersive-ar'),vr=await navigator.xr.isSessionSupported('immersive-vr');if(!ar&&!vr)return;
+ b.hidden=false;b.textContent=ar?'Öppna i AR':'Öppna i VR';
+ b.onclick=async()=>{try{const s=await navigator.xr.requestSession(ar?'immersive-ar':'immersive-vr',{optionalFeatures:['local-floor']});R3.xr.setReferenceSpaceType('local-floor');if(ar){scene.background=null;scene.fog=null}
+  s.addEventListener('end',()=>{scene.background=BG.__tex||BG;scene.fog=FOG});await R3.xr.setSession(s)}catch(e){flash('AR/VR fungerar inte i den här vyn. Öppna länken direkt i headsetets webbläsare.')}}}catch(e){}})();
+
+/* ---------- loop ---------- */
+const _fc=new THREE.Color();
+R3.setAnimationLoop(now=>{now=now||performance.now();const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(playing){if(audio.src&&!audio.paused&&!audio.ended)T=audio.currentTime;else T+=dt;if(T>=show.dur){T=show.dur;setPlay(false)}movePH();followPH()}
+ const base=playing?evalAt(T):liveVals(),ci=cueIdx(T),ce=playing?(ci>=0?show.cues[ci]:null):(selCue()||(ci>=0?show.cues[ci]:null));
+ if(loadTrk.nm!==(show.song||SONG))loadTrk();const et=playing&&ce?T-ce.t:now/1000,vals=applyEff(applyEff(base,ce&&ce.eff,et),ce&&ce.eff2,et);TM=(playing?T:now/1000)*show.bpm/120;
+ let sr=0,sg=0,sb=0;
+ for(const o of objs.values()){const v=vals[o.f.id]||fixV(o.f);updateFix(o,v);if(o.f.type!=='truss'){_fc.set(v.color);const w=o.kind?v.int*(o.kind==='tube'?o.f.len*.12:o.f.len*.7):v.int*Math.min(1,v.angle/40+.15);sr+=_fc.r*w;sg+=_fc.g*w;sb+=_fc.b*w}}
+ const mx=Math.max(sr,sg,sb,1e-6);fill.color.setRGB(sr/mx,sg/mx,sb/mx);fill.intensity=Math.min(.02,mx*.0008);
+ for(const s of spill){s.r=s.g=s.b=0}
+ for(const o of objs.values()){if(!o.kind)continue;const v=vals[o.f.id];if(!v||v.int<.01)continue;_fc.set(v.color);const w=v.int*(o.kind==='tube'?Math.min(3,o.f.len*.25):o.f.len*1.2);
+  for(const s of spill){const dx=s.p.position.x-o.f.x,dz=s.p.position.z-o.f.z,k=w/(1+(dx*dx+dz*dz)/6);s.r+=_fc.r*k;s.g+=_fc.g*k;s.b+=_fc.b*k}}
+ for(const s of spill){const m=Math.max(s.r,s.g,s.b,1e-6);s.p.color.setRGB(s.r/m,s.g/m,s.b/m);s.p.intensity=Math.min(.45,m*.035)}
+ const hs=show.room.house;hemi.intensity=.004+hs*.9;M.pend.emissiveIntensity=hs*1.6;
+ const so=selId&&objs.get(selId);if(so){bh.setFromObject(so.body);bh.visible=true}else bh.visible=false;
+ if(tw){let u=RM?1:Math.min(1,(now-tw.s)/700);u=u<.5?2*u*u:1-(-2*u+2)**2/2;cam.position.lerpVectors(tw.p0,tw.p1,u);orbit.target.lerpVectors(tw.t0,tw.t1,u);if(u>=1)tw=null}
+ orbit.update();if(comp&&!R3.xr.isPresenting)comp.render();else R3.render(scene,cam)});
+
+/* ---------- «+ Ny show från låt»: egna flikar, låten sparas i webbläsaren (IndexedDB), listan delas via servern ---------- */
+const IDB=(()=>{let p=null;const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('exxet-latar',1);r.onupgradeneeded=()=>r.result.createObjectStore('l');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+ const tx=(m,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('l',m),q=fn(t.objectStore('l'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)}));
+ return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))}})();
+let egnaRef=null;
+function sparaEgna(){try{localStorage.setItem('exxet-egna',JSON.stringify(EGNA));localStorage.setItem('exxet-dolda',JSON.stringify(DOLDA))}catch(e){}if(egnaRef)egnaRef.set({list:EGNA,dolda:DOLDA,at:Date.now()}).catch(()=>{})}
+function renderEgna(){$('#egna').innerHTML=EGNA.map(e=>`<button data-show="${e.k}" title="${esc(e.f||e.n)}">♪ ${esc(e.n)}<span class="del" data-del="${e.k}" title="Ta bort showen">×</span></button>`).join('');showTabs()}
+const synliga=()=>Object.keys(SHOWS).filter(k=>!DOLDA.includes(k));
+const nollstallDel=()=>document.querySelectorAll('.shows .del[data-sure]').forEach(d=>{delete d.dataset.sure;d.textContent='×'});
+document.querySelector('.shows').addEventListener('click',async e=>{const d=e.target.closest('[data-del]');if(!d)return;e.stopPropagation();e.preventDefault();const k=d.dataset.del;
+ if(!SHOWS[k])return;if(synliga().length<=1){flash('Minst en show måste finnas kvar');return}
+ if(d.dataset.sure!=='1'){nollstallDel();d.dataset.sure='1';d.textContent=' ta bort?';clearTimeout(d._t);d._t=setTimeout(nollstallDel,3000);return}
+ const egen=SHOWS[k].egen,namn=egen?SHOWS[k].namn:d.parentNode.firstChild.textContent;
+ if(SHOW===k)await switchShow(synliga().find(q=>q!==k));
+ if(egen){EGNA=EGNA.filter(q=>q.k!==k);regEgna();try{localStorage.removeItem(LS+'-'+k)}catch(er){}IDB.del(k).catch(()=>{})}
+ else DOLDA.push(k);
+ sparaEgna();renderEgna();flash('Showen «'+namn+'» är borttagen'+(egen?'':' · «Ta tillbaka borttagna» hämtar den igen'))},true);
+$('#aterstall').onclick=()=>{DOLDA=[];sparaEgna();showTabs();flash('De borttagna showerna är tillbaka')};
+$('#tabortlat').onclick=async e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Säker? Tryck igen';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.sure;b.textContent='Ta bort låt'},3000);return}
+ delete b.dataset.sure;b.textContent='Ta bort låt';if(playing)setPlay(false);audio.pause();if(audio.src){try{URL.revokeObjectURL(audio.src)}catch(er){}audio.removeAttribute('src');audio.load()}
+ peaks=null;peakDur=0;const nm=show.song;show.song='';show.ingenLat=1;if(SHOWS[SHOW].egen)IDB.del(SHOW).catch(()=>{});songLabel();drawTL();changed();flash('Låten'+(nm?' «'+nm+'»':'')+' är borttagen · ljuset är kvar, «Ladda låt» lägger in en ny')};
+$('#nyshow').onclick=()=>$('#nyfil').click();
+$('#nyfil').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(playing)setPlay(false);
+ const m=$('#msg'),say=t=>{clearTimeout(msgT);m.textContent=t};$('#nyshow').disabled=true;
+ try{const A=await analyseraLat(f,say);say('Bygger ljusshowen…');await vila();
+  const k='u'+Date.now().toString(36),namn=f.name.replace(/\.[a-z0-9]+$/i,'').slice(0,28)||'Egen låt',fil=f.name.slice(0,120);
+  EGNA.push({k,n:namn,f:fil});regEgna();
+  const prev=SHOW;SHOW=k;let s;try{s=lagShow(A,fil)}finally{SHOW=prev}
+  try{localStorage.setItem(SHOWS[k].ls,pack(s))}catch(er){}
+  await IDB.put(k,f).catch(()=>{});sparaEgna();renderEgna();await switchShow(k);
+  const c={};for(const x of A.secs)c[x.typ]=(c[x.typ]||0)+1;
+  say(`Klar: ${Math.round(A.bpm*100)/100} BPM · ${A.nbar} takter · ${A.secs.length} delar · ${c.drop||0} drop · ${show.cues.length} cues. Tryck Spela.`);msgT=setTimeout(()=>m.textContent='',9000)}
+ catch(err){say('Kunde inte analysera låten ('+(err&&err.message||err)+')');msgT=setTimeout(()=>m.textContent='',8000)}
+ finally{$('#nyshow').disabled=false}});
+function egnaSync(){if(!DB)return;try{egnaRef=DB.doc('shows/egna');egnaRef.onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;
+ if(!s.exists){if(!s.metadata.fromCache&&EGNA.length)sparaEgna();return}
+ const l=s.data()&&s.data().list;if(!Array.isArray(l))return;EGNA=l.filter(e=>e&&/^u[a-z0-9]{4,14}$/.test(e.k)).slice(0,40).map(e=>({k:e.k,n:String(e.n||'Egen låt').slice(0,28),f:String(e.f||'').slice(0,120)}));
+ const dl=s.data().dolda;if(Array.isArray(dl))DOLDA=dl.filter(k=>k==='shm'||k==='techno2');
+ try{localStorage.setItem('exxet-egna',JSON.stringify(EGNA));localStorage.setItem('exxet-dolda',JSON.stringify(DOLDA))}catch(e){}
+ if(SHOWS[SHOW]&&SHOWS[SHOW].egen&&!EGNA.some(e=>e.k===SHOW)){switchShow('shm').then(()=>{regEgna();renderEgna()});return}regEgna();renderEgna()},()=>{})}catch(e){}}
+renderEgna();
+window.IDB=IDB;
+buildRoom();buildFixtures();loadAt(0);renderPanel();drawTL();songLabel();setView('publik');showTabs();builtinSong();
+$('#msg').textContent='';st('Sparas i den här webbläsaren');
+}
+</script>
+</body></html>
