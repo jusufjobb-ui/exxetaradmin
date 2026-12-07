@@ -573,9 +573,9 @@ const scene=new THREE.Scene(),BG=new THREE.Color('#04050a'),FOG=new THREE.Fog('#
 const cam=new THREE.PerspectiveCamera(55,1,.05,500);cam.position.set(9,5,5);
 const orbit=new THREE.OrbitControls(cam,R3.domElement);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.maxPolarAngle=Math.PI*.5;orbit.target.set(-3,1.4,0);
 /* kundsidan: en ståplats. Kunden står still och vrider bara på huvudet; zoom smalnar av bildvinkeln men vidgar den aldrig. */
-const KUND=document.body.classList.contains('kund');cam.userData.z=1;
-if(KUND){orbit.enablePan=false;orbit.enableZoom=false;orbit.minDistance=orbit.maxDistance=.01;orbit.rotateSpeed=-.35;orbit.minPolarAngle=.3;orbit.maxPolarAngle=Math.PI*.82;
- orbit.addEventListener('change',()=>{const R=show.room,p=cam.position,m=.25;p.x=Math.min(R.L/2-m,Math.max(-R.L/2+m,p.x));p.z=Math.min(R.W/2-m,Math.max(-R.W/2+m,p.z));p.y=Math.min(R.H-.2,Math.max(.4,p.y))});
+const KUND=document.body.classList.contains('kund');let KVY='publik';cam.userData.z=1;
+if(KUND){orbit.enablePan=false;orbit.enableZoom=false;orbit.minDistance=orbit.maxDistance=.01;orbit.rotateSpeed=-.35;orbit.minPolarAngle=.05;orbit.maxPolarAngle=Math.PI*.82;
+ orbit.addEventListener('change',()=>{if(KVY==='ovan')return;const R=show.room,p=cam.position,m=.25;p.x=Math.min(R.L/2-m,Math.max(-R.L/2+m,p.x));p.z=Math.min(R.W/2-m,Math.max(-R.W/2+m,p.z));p.y=Math.min(R.H-.2,Math.max(.4,p.y))});
  const zoom=f=>{cam.userData.z=Math.min(1,Math.max(.35,cam.userData.z*f));cam.fov=cam.userData.bas*cam.userData.z;cam.updateProjectionMatrix()};
  R3.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
  const pts=new Map();let d0=0;const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
@@ -639,6 +639,7 @@ const PHF=[],PHW=[];(()=>{const tl=new THREE.TextureLoader(),ld=(f,arr,srgb)=>{c
  M.floor.normalScale.set(.7,.7);M.floor.needsUpdate=true;
  Object.assign(M.white,{map:ld('painted_plaster_wall_diff_1k.jpg',PHW,1),roughnessMap:ld('painted_plaster_wall_rough_1k.jpg',PHW),normalMap:ld('painted_plaster_wall_nor_gl_1k.jpg',PHW),roughness:1});
  M.white.normalScale.set(.6,.6);M.white.needsUpdate=true})();
+let TAK=[];
 function buildRoom(){placeSpill();
  roomG.traverse(o=>{if(o.geometry)o.geometry.dispose()});roomG.clear();
  const{L,W,H,stageD,stageH,stageW,walls,ceil,furn}=show.room;
@@ -660,12 +661,14 @@ function buildRoom(){placeSpill();
    if(ty==='curtain'){const cw=Math.min(stageW||s.len,s.len),cg=new THREE.PlaneGeometry(cw,H-.1,Math.max(8,Math.round(cw*10)),1),pa=cg.attributes.position;
     for(let i=0;i<pa.count;i++)pa.setZ(i,.07*Math.sin(pa.getX(i)*Math.PI*2/.32));cg.computeVertexNormals();add(cg,M.curtain,0,(H-.1)/2,.15,g)}}
   if(s.k==='back'){const dx=s.len/2-2;add(new THREE.BoxGeometry(1.8,2.3,.06),M.door,dx,1.15,.03,g);add(new THREE.PlaneGeometry(.9,.34),M.sign,dx,2.62,.04,g)}}
+ const tak0=roomG.children.length;
  if(ceil==='glas'){const rf=add(new THREE.PlaneGeometry(L,W),M.glass,0,H,0);rf.rotation.x=Math.PI/2;
   const nb=Math.max(1,Math.round(L/2));for(let i=0;i<=nb;i++)add(new THREE.BoxGeometry(.12,.3,W),M.frame,-L/2+i*L/nb,H-.15,0)}
  else{const rf=add(new THREE.PlaneGeometry(L,W),M.white,0,H,0);rf.rotation.x=Math.PI/2;
   for(const z of[-W*.33,-W*.11,W*.11,W*.33]){const d=add(new THREE.CylinderGeometry(.28,.28,L-.4,16),M.duct,0,H-.4,z);d.rotation.z=Math.PI/2}
   const pp=[];for(let x=-L/2+2;x<L/2-1;x+=2.6)for(const z of[-W*.42,-W*.22,0,W*.22,W*.42])pp.push([x,H-1,z]);inst(new THREE.CylinderGeometry(.13,.13,.4,16),M.pend,pp);
   const sx=-L/2+stageD+1;for(const z of[-W*.45,-W*.28,W*.28,W*.45])add(new THREE.BoxGeometry(.4,.6,.4),M.body,sx,H-.9,z)}
+ TAK=roomG.children.slice(tak0);
  if(stageD>0&&stageH>0)add(new THREE.BoxGeometry(stageD,stageH,Math.min(stageW,W)),M.stage,-L/2+stageD/2,stageH/2,0);
  if(stageD>=1.5){const bx=-L/2+stageD*.62;add(new THREE.BoxGeometry(.8,1.05,2.2),M.body,bx,stageH+.525,0);add(new THREE.BoxGeometry(.6,.05,1.9),M.door,bx-.05,stageH+1.075,0)}
  const x0=-L/2+stageD+2.5,x1=L/2-2.5;
@@ -1051,10 +1054,11 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(e.key==='Escape'&&selId)select(null);else if(e.key==='Delete'&&sel())delFix(sel())});
 let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setView(v){const R=show.room,{L,W,H}=R;let p,t;
- if(v==='publik'){p=[L/2-.25,1.7,0];t=[L/2-1.25,1.73,0];if(KUND)t=[L/2-.26,1.7,0]}
+ if(v==='publik'){p=[L/2-.25,1.7,0];t=[L/2-1.25,1.73,0]}
  else if(v==='scen'){p=[-L/2+Math.max(.6,R.stageD-.8),R.stageH+1.7,0];t=[L/2,1.6,0]}
  else if(v==='ovan'){p=[0,Math.max(L,W)*1.15,.01];t=[0,0,0]}
  else{p=[L*.4,H*.9,W*.4];t=[-L*.22,1.2,0]}
+ if(KUND){KVY=v;orbit.enableRotate=v!=='ovan';if(v==='ovan'){const st=innerWidth<innerHeight,o=p[1]*.2;p=[st?o:0,p[1],st?0:o];t=[p[0]-(st?.002:0),p[1]-.01,p[2]-(st?0:.002)]}else{const d=[t[0]-p[0],t[1]-p[1],t[2]-p[2]],l=Math.hypot(...d)||1;t=p.map((x,i)=>x+d[i]/l*.01)}}
  tw={p0:cam.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()};
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
@@ -1125,6 +1129,7 @@ R3.setAnimationLoop(now=>{now=now||performance.now();const dt=Math.min(.1,(now-l
  const hs=show.room.house;hemi.intensity=.004+hs*.9;M.pend.emissiveIntensity=hs*1.6;
  const so=selId&&objs.get(selId);if(so){bh.setFromObject(so.body);bh.visible=true}else bh.visible=false;
  if(tw){let u=RM?1:Math.min(1,(now-tw.s)/700);u=u<.5?2*u*u:1-(-2*u+2)**2/2;cam.position.lerpVectors(tw.p0,tw.p1,u);orbit.target.lerpVectors(tw.t0,tw.t1,u);if(u>=1)tw=null}
+ {const o=cam.position.y>show.room.H+.05;for(const m of TAK)m.visible=!o}
  orbit.update();if(comp&&!R3.xr.isPresenting)comp.render();else R3.render(scene,cam)});
 
 /* ---------- «+ Ny show från låt»: egna flikar, låten sparas i webbläsaren (IndexedDB), listan delas via servern ---------- */
