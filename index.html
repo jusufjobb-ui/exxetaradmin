@@ -1047,7 +1047,7 @@ function setView(v){const R=show.room,{L,W,H}=R;let p,t;
  tw={p0:cam.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()};
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
-const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);if(comp){comp.setPixelRatio(R3.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.updateProjectionMatrix();drawTL()});ro.observe(view);
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);if(comp){comp.setPixelRatio(R3.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.fov=Math.min(100,Math.max(55,2*Math.atan(Math.tan(37.5*Math.PI/180)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix();drawTL()});ro.observe(view);
 
 /* ---------- saving ---------- */
 let saveT=0,writing=false,again=false,lastJ='',ref=null;
