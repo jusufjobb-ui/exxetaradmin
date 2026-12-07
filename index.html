@@ -572,8 +572,16 @@ view.prepend(R3.domElement);
 const scene=new THREE.Scene(),BG=new THREE.Color('#04050a'),FOG=new THREE.Fog('#04050a',45,170);scene.background=BG;scene.fog=FOG;
 const cam=new THREE.PerspectiveCamera(55,1,.05,500);cam.position.set(9,5,5);
 const orbit=new THREE.OrbitControls(cam,R3.domElement);orbit.enableDamping=true;orbit.dampingFactor=.08;orbit.maxPolarAngle=Math.PI*.5;orbit.target.set(-3,1.4,0);
-if(document.body.classList.contains('kund')){orbit.maxDistance=1.05;orbit.addEventListener('change',()=>{const R=show.room,p=cam.position,m=.25;
- p.x=Math.min(R.L/2-m,Math.max(-R.L/2+m,p.x));p.z=Math.min(R.W/2-m,Math.max(-R.W/2+m,p.z));p.y=Math.min(R.H-.2,Math.max(.4,p.y))})}
+/* kundsidan: en ståplats. Kunden står still och vrider bara på huvudet; zoom smalnar av bildvinkeln men vidgar den aldrig. */
+const KUND=document.body.classList.contains('kund');cam.userData.z=1;
+if(KUND){orbit.enablePan=false;orbit.enableZoom=false;orbit.minDistance=orbit.maxDistance=.01;orbit.rotateSpeed=-.35;orbit.minPolarAngle=.3;orbit.maxPolarAngle=Math.PI*.82;
+ orbit.addEventListener('change',()=>{const R=show.room,p=cam.position,m=.25;p.x=Math.min(R.L/2-m,Math.max(-R.L/2+m,p.x));p.z=Math.min(R.W/2-m,Math.max(-R.W/2+m,p.z));p.y=Math.min(R.H-.2,Math.max(.4,p.y))});
+ const zoom=f=>{cam.userData.z=Math.min(1,Math.max(.35,cam.userData.z*f));cam.fov=cam.userData.bas*cam.userData.z;cam.updateProjectionMatrix()};
+ R3.domElement.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+ const pts=new Map();let d0=0;const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ R3.domElement.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)d0=dist()});
+ R3.domElement.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&d0){const d=dist();zoom(d0/d);d0=d}});
+ for(const t of['pointerup','pointercancel','pointerleave'])R3.domElement.addEventListener(t,e=>{pts.delete(e.pointerId);d0=0})}
 const tc=new THREE.TransformControls(cam,R3.domElement);tc.setSize(.8);scene.add(tc);
 const hemi=new THREE.HemisphereLight('#fff1dc','#2a1c12',.25);scene.add(hemi);
 const fill=new THREE.AmbientLight('#ffffff',0);scene.add(fill);
@@ -1043,14 +1051,14 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.code==='Space'){e.preventDefault();setPlay(!playing)}else if(e.key==='Escape'&&selId)select(null);else if(e.key==='Delete'&&sel())delFix(sel())});
 let tw=null;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setView(v){const R=show.room,{L,W,H}=R;let p,t;
- if(v==='publik'){p=[L/2-.25,1.7,0];t=[L/2-1.25,1.73,0]}
+ if(v==='publik'){p=[L/2-.25,1.7,0];t=[L/2-1.25,1.73,0];if(KUND)t=[L/2-.26,1.7,0]}
  else if(v==='scen'){p=[-L/2+Math.max(.6,R.stageD-.8),R.stageH+1.7,0];t=[L/2,1.6,0]}
  else if(v==='ovan'){p=[0,Math.max(L,W)*1.15,.01];t=[0,0,0]}
  else{p=[L*.4,H*.9,W*.4];t=[-L*.22,1.2,0]}
  tw={p0:cam.position.clone(),t0:orbit.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()};
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v))}
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)});
-const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);if(comp){comp.setPixelRatio(R3.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.fov=Math.min(100,Math.max(55,2*Math.atan(Math.tan(37.5*Math.PI/180)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix();drawTL()});ro.observe(view);
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R3.setSize(w,h,false);if(comp){comp.setPixelRatio(R3.getPixelRatio());comp.setSize(w,h)}cam.aspect=w/h;cam.userData.bas=Math.min(100,Math.max(55,2*Math.atan(Math.tan(37.5*Math.PI/180)/cam.aspect)*180/Math.PI));cam.fov=cam.userData.bas*(cam.userData.z||1);cam.updateProjectionMatrix();drawTL()});ro.observe(view);
 
 /* ---------- saving ---------- */
 let saveT=0,writing=false,again=false,lastJ='',ref=null;
